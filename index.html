@@ -536,6 +536,7 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 #enligne div>button{margin:2px 4px}#enligne div p{margin:6px 0}#enligne input{margin:4px 0!important;padding:8px!important}#enligne hr{margin:6px 0;border:0;border-top:1px solid #e9b94955}#enligne .elo{margin:4px 0}#enligne .elo b{color:#ffd66b;font-size:1.3rem}
 #enligne .cherche{font-size:2.4rem;margin:6px 0;animation:chercher 1.2s ease-in-out infinite}@keyframes chercher{50%{transform:scale(1.3) rotate(12deg)}}
 #enligne .top-l{display:block;max-height:45vh;overflow:auto;padding:0 0 0 2em;text-align:left}#enligne .top-l li{display:list-item!important;width:auto;margin:6px 0}#enligne .top-l li b{float:right;color:#ffd66b}#enligne .top-l li.vous span{color:#ffd66b}
+#compte{text-align:center}#compte h2{margin:0 0 8px;font-size:1.25rem}#compte .etat{min-height:1.4em;color:#ffd66b}#compte div>button{display:block;width:100%;margin:8px 0}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
@@ -546,10 +547,11 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 <div class="rangee-a"><button id="aventure-a">🗺️ Aventure</button><button id="ligne-a">🌐 En ligne</button><button id="quetes-a">📜 Quêtes<b hidden></b></button></div>
 <nav class="dock" aria-label="Navigation"><button data-aller="cartes"><span aria-hidden="true">🃏</span>Cartes</button><button data-aller="paquet"><span aria-hidden="true">📚</span>Paquet</button><button data-aller="packs"><span aria-hidden="true">🎴</span>Packs</button><button data-aller="echange"><span aria-hidden="true">🔁</span>Échange</button><button data-aller="boutique"><span aria-hidden="true">🪙</span>Boutique</button></nav></div>
 <button id="roue" aria-label="Paramètres">⚙️</button>
-<dialog id="reglages" aria-labelledby="reg-titre"><h2 id="reg-titre">Paramètres</h2><label style="display:block;margin:4px;padding:8px 12px;background:#2a1745;border-radius:12px"><input type="checkbox" id="sons" checked> Activer les sons</label><button id="regles-btn">Règles du jeu</button><button id="aide">Revoir le tutoriel</button><button id="revoir">Revoir l’histoire</button><button id="guide-btn">Combat guidé</button><button class="go" id="reg-fermer">Fermer</button></dialog>
+<dialog id="reglages" aria-labelledby="reg-titre"><h2 id="reg-titre">Paramètres</h2><label style="display:block;margin:4px;padding:8px 12px;background:#2a1745;border-radius:12px"><input type="checkbox" id="sons" checked> Activer les sons</label><button id="regles-btn">Règles du jeu</button><button id="aide">Revoir le tutoriel</button><button id="revoir">Revoir l’histoire</button><button id="guide-btn">Combat guidé</button><button id="compte-btn">☁️ Mon compte</button><button class="go" id="reg-fermer">Fermer</button></dialog>
 <dialog id="quetes" class="fenetre" aria-labelledby="qu-titre"><h2 id="qu-titre">📜 Quêtes du jour</h2><div></div><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="aventure" class="fenetre" aria-label="Aventure"><div></div></dialog>
 <dialog id="enligne" class="fenetre" aria-label="Duel en ligne"><h2>🌐 En ligne</h2><div></div><p class="etat" role="status"></p><button data-l="fermer">Fermer</button></dialog>
+<dialog id="compte" class="fenetre" aria-label="Mon compte"><h2>☁️ Mon compte</h2><div></div><p class="etat" role="status"></p><button data-c="fermer">Fermer</button></dialog>
 <dialog id="taux" class="fenetre"><h2>Taux de tirage</h2><p></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="choix-pseudo" class="fenetre" aria-labelledby="cp-titre"><h2 id="cp-titre">Choisis ton pseudo</h2><p>De 3 à 16 caractères.</p><input id="cp-champ" maxlength="16" aria-label="Pseudo" autocomplete="off" style="width:100%;padding:12px;font-size:1.1rem;text-align:center;border-radius:12px"><div class="choix-av"></div><p id="cp-erreur" role="alert"></p><button class="go" id="cp-ok" style="display:block;margin:0 auto">Commencer</button></dialog>
 <dialog id="paiement" class="fenetre" aria-labelledby="pai-titre" style="text-align:center"><h2 id="pai-titre">Paiement</h2><p>Paiement via Google Play Billing (bientôt disponible sur Android)</p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
@@ -1179,7 +1181,7 @@ function rendre(){
   majAccueil();
   document.querySelectorAll(".puces").forEach((e,i)=>e.scrollLeft=defil[i]||0);
   const duel=vue==="arene"&&!!A;document.body.classList.toggle("duel",duel);if(duel)scrollTo(0,0);
-  try{localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}
+  try{if(!window.gel)localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b||occupe)return;const d=b.dataset,t=document.getElementById("saisie")?.value||"";
@@ -1581,8 +1583,10 @@ function connecter(){
   serveur=serveur||(async()=>{
     for(const n of ["app","auth","database"])await chargerScript(`https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-${n}-compat.js`);
     if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(CONFIG);
-    const r=await delai(firebase.auth().signInAnonymously());
-    return{uid:r.user.uid,base:firebase.database()};
+    const auth=firebase.auth();
+    await delai(new Promise(ok=>{let fini;fini=auth.onAuthStateChanged(()=>setTimeout(()=>{if(fini){fini();fini=null;ok()}},0))}));
+    const u=auth.currentUser||(await delai(auth.signInAnonymously())).user;
+    return{uid:u.uid,base:firebase.database()};
   })().catch(e=>{serveur=null;throw e});
   return serveur;
 }
@@ -1680,7 +1684,7 @@ function quitterDuel(){
 }
 // Recherche d’adversaire et Elo en ligne (chaque téléphone met à jour son propre classement)
 var recherche=0;
-const garder=()=>{try{localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}};
+const garder=()=>{try{if(!window.gel)localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}};
 const nouvelElo=(moi_,adv,score,nb)=>Math.max(100,Math.min(5000,Math.round(moi_+(nb<10?40:24)*(score-1/(1+10**((adv-moi_)/400))))));
 async function lireElo(base,uid){
   const d=(await delai(base.ref("joueurs/"+uid).get())).val()||{};
@@ -1788,6 +1792,101 @@ async function montrerClassement(){
     n.textContent=nettoyer(String(j.nom||""))||"Joueur";e.textContent=Number(j.elo)|0;if(j.id===uid)li.className="vous";li.append(n,e);zone.querySelector("ol").append(li)}
   etatL(l.length?"":"Personne n’est encore classé.");
 }
+// Compte Google et sauvegarde en ligne
+var choixEnAttente=null,envoi=false;
+const boiteC=()=>document.getElementById("compte");
+const etatC=t=>boiteC().querySelector(".etat").textContent=t;
+const zoneC=()=>boiteC().querySelector("div");
+function lireSync(){try{return JSON.parse(localStorage.getItem("braises_sync"))}catch(e){return null}}
+function ecrireSync(v){try{v?localStorage.setItem("braises_sync",JSON.stringify(v)):localStorage.removeItem("braises_sync")}catch(e){}}
+function texteLocal(){const c={...s};delete c.photo;return JSON.stringify(c)}
+function empreinte(t){let x=2166136261;for(let i=0;i<t.length;i++)x=Math.imul(x^t.charCodeAt(i),16777619);return (x>>>0)+":"+t.length}
+const compteGoogle=()=>window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser&&!firebase.auth().currentUser.isAnonymous?firebase.auth().currentUser:null;
+function resume_(d){const j=d.j[0],n=Object.values(j.c||{}).reduce((t,x)=>t+(+x||0),0);return `${n} cartes · ${j.p|0} or`}
+function chargerSauvegarde(cloud){
+  const d=JSON.parse(cloud.d);
+  if(!d||!d.j||!d.j[0]||!d.j[0].c)throw new Error("sauvegarde illisible");
+  ecrireSync({uid:compteGoogle().uid,rev:cloud.rev,h:empreinte(cloud.d)});
+  if(s.photo)d.photo=s.photo;
+  window.gel=true;localStorage.setItem("braises2",JSON.stringify(d));location.reload();
+}
+async function envoyer(force){
+  const u=compteGoogle(),y=lireSync();
+  if(!u||!y||y.uid!==u.uid||envoi||choixEnAttente||window.gel)return;
+  const texte=texteLocal(),e=empreinte(texte);
+  if(!force&&e===y.h)return;
+  envoi=true;
+  try{
+    const {base}=await connecter();
+    const r=await delai(base.ref("sauvegardes/"+u.uid).transaction(v=>v&&v.rev>y.rev?undefined:{d:texte,rev:(v?v.rev:0)+1,t:Date.now()}));
+    if(r.committed){ecrireSync({uid:u.uid,rev:r.snapshot.val().rev,h:e});envoi=false}
+    else{envoi=false;await comparer()}
+  }catch(err){envoi=false;console.warn(err)}
+}
+// Compare ce téléphone avec la sauvegarde en ligne, et demande en cas de doute
+async function comparer(){
+  const u=compteGoogle();if(!u)return;
+  const {base}=await connecter(),cloud=(await delai(base.ref("sauvegardes/"+u.uid).get())).val(),y=lireSync();
+  const connu=y&&y.uid===u.uid,texte=texteLocal(),e=empreinte(texte);
+  if(!cloud){ecrireSync({uid:u.uid,rev:0,h:""});return envoyer(true)}
+  if(cloud.d===texte){ecrireSync({uid:u.uid,rev:cloud.rev,h:e});return}
+  if(connu&&cloud.rev<=y.rev)return envoyer();
+  if(connu&&y.h===e)return chargerSauvegarde(cloud);
+  choixEnAttente=cloud;
+  if(!boiteC().open)boiteC().showModal();
+  menuC();
+}
+function menuC(){
+  const u=compteGoogle();etatC("");
+  if(choixEnAttente){
+    zoneC().innerHTML=`<p><b>Deux sauvegardes différentes.</b> Laquelle garder ? L’autre sera effacée.</p><button class="go" data-c="garder-cloud">En ligne : ${resume_(JSON.parse(choixEnAttente.d))}</button><button data-c="garder-local">Ce téléphone : ${resume_(s)}</button>`;
+  }else if(u){
+    zoneC().innerHTML=`<p>Connecté avec Google :<br><b class="mail"></b></p><p>Tes cartes, ton or et ta progression sont sauvegardés en ligne.</p><button data-c="sortir">Se déconnecter</button>`;
+    zoneC().querySelector(".mail").textContent=u.email||u.displayName||"";
+  }else zoneC().innerHTML=`<p>Connecte-toi pour sauvegarder tes cartes, ton or et ton Elo, et les retrouver sur un autre téléphone.</p><button class="go" data-c="google">Se connecter avec Google</button><p><small>Ton adresse e-mail n’est pas montrée aux autres joueurs.</small></p>`;
+}
+async function ouvrirCompte(){
+  document.getElementById("reglages").close();
+  const f=boiteC();zoneC().innerHTML="";if(!f.open)f.showModal();etatC("Connexion…");
+  try{await connecter();menuC()}catch(e){console.warn(e);etatC(expliquer(e))}
+}
+function expliquerGoogle(e){
+  const c=String(e&&e.code||"");
+  if(c.includes("popup-blocked"))return "La fenêtre Google a été bloquée. Autorise les fenêtres pour ce site, puis réessaie.";
+  if(c.includes("popup-closed")||c.includes("cancelled-popup"))return "Connexion annulée.";
+  if(c.includes("unauthorized-domain"))return "Ce site n’est pas encore autorisé dans Firebase (Domaines autorisés).";
+  return expliquer(e);
+}
+// Appelée directement par le clic : la fenêtre Google ne doit pas attendre un chargement
+function seConnecterGoogle(){
+  const auth=firebase.auth(),f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});
+  const u=auth.currentUser;
+  const pr=u&&u.isAnonymous?u.linkWithPopup(f).catch(e=>{if(e.code==="auth/credential-already-in-use"&&e.credential)return auth.signInWithCredential(e.credential);throw e}):auth.signInWithPopup(f);
+  etatC("Connexion…");
+  pr.then(async()=>{serveur=null;await firebase.auth().currentUser.getIdToken?.(true);await comparer();if(!choixEnAttente)menuC()})
+    .catch(e=>{console.warn(e);etatC(expliquerGoogle(e))});
+}
+async function seDeconnecter(){
+  etatC("Sauvegarde…");
+  await envoyer();
+  const y=lireSync();
+  if(y&&y.h!==empreinte(texteLocal()))return etatC("La dernière sauvegarde n’a pas pu partir. Vérifie ta connexion avant de te déconnecter.");
+  await firebase.auth().signOut();ecrireSync(null);serveur=null;delete s.eloL;delete s.duelEnCours;garder();menuC();
+}
+document.getElementById("compte-btn").addEventListener("click",ouvrirCompte);
+boiteC().addEventListener("close",()=>{choixEnAttente=null});
+boiteC().addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-c]");if(!b)return;ev.stopPropagation();const a=b.dataset.c;
+  if(a==="fermer")return boiteC().close();
+  if(a==="google")return seConnecterGoogle();
+  if(a==="sortir")return void seDeconnecter().catch(e=>{console.warn(e);etatC(expliquer(e))});
+  const cloud=choixEnAttente;choixEnAttente=null;
+  if(a==="garder-cloud"){try{chargerSauvegarde(cloud)}catch(e){console.warn(e);etatC("La sauvegarde en ligne est illisible.")}}
+  if(a==="garder-local"){ecrireSync({uid:compteGoogle().uid,rev:cloud.rev,h:""});envoyer(true).then(menuC)}
+});
+setInterval(()=>envoyer(),5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")envoyer()});
+setTimeout(()=>{if(lireSync())connecter().then(comparer).catch(e=>console.warn(e))},800);
 function ouvrirLigne(){const f=boiteL();if(!salon)menuL();if(!f.open)f.showModal();if(!salon)majElo()}
 document.getElementById("ligne-a").addEventListener("click",ouvrirLigne);
 boiteL().addEventListener("close",()=>{if(salon&&salon.lance)return;recherche++;if(salon)quitterDuel()});
