@@ -1130,10 +1130,12 @@ function crediter(){pubs().n++;moi.p+=150;avisB="+150 pièces créditées."}
 function regarder(){
   if(pubs().n>=3||minuteur)return;
   if(s.vip){crediter();return}
+  if(regieAds())return void pubReelle();
   const f=document.getElementById("pub"),c=f.querySelector("b");let t=5;c.textContent=t;f.showModal();
   minuteur=setInterval(()=>{c.textContent=--t;if(t>0)return;clearInterval(minuteur);minuteur=0;f.close();crediter();rendre()},1000);
 }
 function boutique(){
+  if(dansAppli())return boutiqueAppli();
   const reste=3-pubs().n,attente=(s.vipPack||0)+864e5-Date.now(),m=Math.ceil(attente/6e4);
   return `<p class="bourse">${ICONES.pile} ${fmt(moi.p)}</p>${avisB?`<p role="status"><b>${avisB}</b></p>`:""}
   <div class="offre vip"><h2>${ICONES.couronne} Pass VIP</h2><ul><li>+100 % de pièces gagnées en Arène</li><li>1 Pack Standard offert chaque jour</li><li>Récompenses publicitaires sans attente</li></ul>
@@ -1845,7 +1847,8 @@ function menuC(){
   }else if(u){
     zoneC().innerHTML=`<p>Connecté avec Google :<br><b class="mail"></b></p><p>Tes cartes, ton or et ta progression sont sauvegardés en ligne.</p><button data-c="sortir">Se déconnecter</button>`+PIED;
     zoneC().querySelector(".mail").textContent=u.email||u.displayName||"";
-  }else zoneC().innerHTML=`<p>Connecte-toi pour sauvegarder tes cartes, ton or et ton Elo, et les retrouver sur un autre téléphone.</p><button class="go" data-c="google">Se connecter avec Google</button><p><small>Ton adresse e-mail n’est pas montrée aux autres joueurs.</small></p>`+PIED;
+  }else if(dansAppli())zoneC().innerHTML=`<p>La connexion Google arrive bientôt dans l’application.</p>`+PIED;
+  else zoneC().innerHTML=`<p>Connecte-toi pour sauvegarder tes cartes, ton or et ton Elo, et les retrouver sur un autre téléphone.</p><button class="go" data-c="google">Se connecter avec Google</button><p><small>Ton adresse e-mail n’est pas montrée aux autres joueurs.</small></p>`+PIED;
 }
 async function ouvrirCompte(){
   document.getElementById("reglages").close();
@@ -1918,6 +1921,47 @@ boiteC().addEventListener("click",ev=>{
 setInterval(()=>envoyer(),5000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")envoyer()});
 setTimeout(()=>{if(lireSync())connecter().then(comparer).catch(e=>console.warn(e))},800);
+// Publicité récompensée (AdMob), uniquement dans l’application Android. Identifiants de TEST de Google.
+var PUB_TEST="ca-app-pub-3940256099942544/5224354917",pubEnCours=false,adsPretes=null;
+function dansAppli(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
+function regieAds(){return dansAppli()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob||null}
+function boutiqueAppli(){
+  const reste=3-pubs().n;
+  return `<p class="bourse">${ICONES.pile} ${fmt(moi.p)}</p>${avisB?`<p><b>${avisB}</b></p>`:""}<h2>Récompenses Gratuites</h2><div class="offre"><button class="go" data-a="pub" ${reste>0?"":"disabled"}>▶ Regarder une pub (+150 pièces)</button><small>${Math.max(0,reste)}/3 restantes aujourd’hui</small></div>`;
+}
+function preparerAds(){
+  adsPretes=adsPretes||(async()=>{
+    const M=regieAds();await M.initialize({initializeForTesting:true});
+    let c=null;
+    try{c=await M.requestConsentInfo();if(c.status==="REQUIRED"&&c.isConsentFormAvailable)c=await M.showConsentForm()}
+    catch(e){console.warn("consentement",e)}
+    if(c&&c.canRequestAds===false)throw new Error("consentement refusé");
+    if(c&&c.privacyOptionsRequirementStatus==="REQUIRED")boutonChoixPub();
+  })().catch(e=>{adsPretes=null;throw e});
+  return adsPretes;
+}
+function boutonChoixPub(){
+  if(document.getElementById("choix-pub"))return;
+  const b=document.createElement("button");b.id="choix-pub";b.textContent="Choix publicitaires";
+  b.addEventListener("click",()=>regieAds().showPrivacyOptionsForm().catch(e=>console.warn(e)));
+  document.getElementById("reg-fermer").before(b);
+}
+async function pubReelle(){
+  if(pubEnCours)return;pubEnCours=true;
+  const M=regieAds(),ecoutes=[];let gagne=false,fini;const ferme=new Promise(ok=>fini=ok);
+  try{
+    await preparerAds();
+    ecoutes.push(await M.addListener("onRewardedVideoAdReward",()=>{gagne=true}));
+    ecoutes.push(await M.addListener("onRewardedVideoAdDismissed",()=>fini()));
+    ecoutes.push(await M.addListener("onRewardedVideoAdFailedToShow",()=>fini(new Error("affichage"))));
+    await M.prepareRewardVideoAd({adId:PUB_TEST,isTesting:true});
+    M.showRewardVideoAd().then(()=>{gagne=true},e=>fini(e));
+    const erreur=await ferme;await new Promise(ok=>setTimeout(ok,400));
+    if(gagne)crediter();else avisB=erreur?"La publicité n’a pas pu s’afficher.":"Publicité fermée avant la fin : pas de pièces.";
+  }catch(e){console.warn(e);avisB="Aucune publicité disponible pour le moment."}
+  finally{ecoutes.forEach(x=>x&&x.remove&&x.remove());pubEnCours=false;rendre()}
+}
+if(dansAppli())setTimeout(()=>preparerAds().catch(e=>console.warn(e)),1500);
 function ouvrirLigne(){const f=boiteL();if(!salon)menuL();if(!f.open)f.showModal();if(!salon)majElo()}
 document.getElementById("ligne-a").addEventListener("click",ouvrirLigne);
 boiteL().addEventListener("close",()=>{if(salon&&salon.lance)return;recherche++;if(salon)quitterDuel()});
