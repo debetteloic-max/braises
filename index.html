@@ -1943,7 +1943,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 setTimeout(()=>{if(lireSync())connecter().then(comparer).catch(e=>console.warn(e))},800);
 // Publicité récompensée (AdMob), uniquement dans l’application Android. Identifiants de TEST de Google.
 // Passer PUBS_EN_TEST à false seulement pour la version publiée sur le Play Store (jamais de clics sur ses propres vraies pubs)
-var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-9873463967836130/2821533907",PUBS_EN_TEST=true,pubEnCours=false,adsPretes=null;
+var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-9873463967836130/2821533907",PUBS_EN_TEST=false,pubEnCours=false,adsPretes=null;
 function dansAppli(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
 function regieAds(){return dansAppli()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob||null}
 function boutiqueAppli(){
