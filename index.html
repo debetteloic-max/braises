@@ -1854,7 +1854,7 @@ function menuC(){
   }else if(u){
     zoneC().innerHTML=`<p>Connecté avec Google :<br><b class="mail"></b></p><p>Tes cartes, ton or et ta progression sont sauvegardés en ligne.</p><button data-c="sortir">Se déconnecter</button>`+PIED;
     zoneC().querySelector(".mail").textContent=u.email||u.displayName||"";
-  }else if(dansAppli())zoneC().innerHTML=`<p>La connexion Google arrive bientôt dans l’application.</p>`+PIED;
+  }else if(dansAppli()&&!pluginG())zoneC().innerHTML=`<p>La connexion Google arrive bientôt dans l’application.</p>`+PIED;
   else zoneC().innerHTML=`<p>Connecte-toi pour sauvegarder tes cartes, ton or et ton Elo, et les retrouver sur un autre téléphone.</p><button class="go" data-c="google">Se connecter avec Google</button><p><small>Ton adresse e-mail n’est pas montrée aux autres joueurs.</small></p>`+PIED;
 }
 async function ouvrirCompte(){
@@ -1862,7 +1862,17 @@ async function ouvrirCompte(){
   const f=boiteC();zoneC().innerHTML="";if(!f.open)f.showModal();etatC("Connexion…");
   try{await connecter();menuC()}catch(e){console.warn(e);etatC(expliquer(e))}
 }
+// Application Android : la connexion passe par la fenêtre Google du téléphone (identifiant « Web client », public)
+var ID_WEB="965189249156-ftq7boco0c250sv5k7fsdmb10f4ku8c4.apps.googleusercontent.com";
+function pluginG(){return dansAppli()&&ID_WEB&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SocialLogin||null}
+async function initG(){const g=pluginG();await g.initialize({google:{webClientId:ID_WEB,skipAuthOnlyAuthorizationAfterSignIn:true}});return g}
+async function preuveAppli(){
+  const r=await(await initG()).login({provider:"google",options:{style:"standard"}}),jeton=r&&r.result&&r.result.idToken;
+  if(!jeton)throw new Error("Google n’a pas renvoyé de jeton");
+  return firebase.auth.GoogleAuthProvider.credential(jeton);
+}
 function expliquerGoogle(e){
+  if(dansAppli()&&!String(e&&e.code||"").startsWith("auth/")){const m=String(e&&e.message||e);return /cancel/i.test(m)?"Connexion annulée.":"Connexion Google impossible : "+m.slice(0,160)}
   const c=String(e&&e.code||"");
   if(c.includes("popup-blocked"))return "La fenêtre Google a été bloquée. Autorise les fenêtres pour ce site, puis réessaie.";
   if(c.includes("popup-closed")||c.includes("cancelled-popup"))return "Connexion annulée.";
@@ -1879,7 +1889,7 @@ function supprimerCompte(){
   const auth=firebase.auth(),u=auth.currentUser,aussiTel=document.getElementById("suppr-tel").checked;
   if(!u)return menuC();
   let preuve=Promise.resolve();
-  if(!u.isAnonymous){const f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});preuve=u.reauthenticateWithPopup(f)}
+  if(!u.isAnonymous){const f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});preuve=pluginG()?preuveAppli().then(c=>u.reauthenticateWithCredential(c)):u.reauthenticateWithPopup(f)}
   etatC("Suppression…");zoneC().querySelectorAll("button").forEach(b=>b.disabled=true);
   preuve.then(async()=>{
     suppression=true;const fin=Date.now()+15000;
@@ -1899,7 +1909,9 @@ function supprimerCompte(){
 function seConnecterGoogle(){
   const auth=firebase.auth(),f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});
   const u=auth.currentUser;
-  const pr=u&&u.isAnonymous?u.linkWithPopup(f).catch(e=>{if(e.code==="auth/credential-already-in-use"&&e.credential)return auth.signInWithCredential(e.credential);throw e}):auth.signInWithPopup(f);
+  const deja=(e,c)=>{if(e.code==="auth/credential-already-in-use"&&(e.credential||c))return auth.signInWithCredential(e.credential||c);throw e};
+  const pr=pluginG()?preuveAppli().then(c=>u&&u.isAnonymous?u.linkWithCredential(c).catch(e=>deja(e,c)):auth.signInWithCredential(c))
+    :u&&u.isAnonymous?u.linkWithPopup(f).catch(e=>deja(e)):auth.signInWithPopup(f);
   etatC("Connexion…");
   pr.then(async()=>{serveur=null;await firebase.auth().currentUser.getIdToken?.(true);await comparer();if(!choixEnAttente)menuC()})
     .catch(e=>{console.warn(e);etatC(expliquerGoogle(e))});
@@ -1909,6 +1921,7 @@ async function seDeconnecter(){
   await envoyer();
   const y=lireSync();
   if(y&&y.h!==empreinte(texteLocal()))return etatC("La dernière sauvegarde n’a pas pu partir. Vérifie ta connexion avant de te déconnecter.");
+  if(pluginG())await initG().then(g=>g.logout({provider:"google"})).catch(()=>{});
   await firebase.auth().signOut();ecrireSync(null);serveur=null;delete s.eloL;delete s.duelEnCours;garder();menuC();
 }
 document.getElementById("compte-btn").addEventListener("click",ouvrirCompte);
