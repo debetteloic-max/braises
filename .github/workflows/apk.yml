@@ -31,8 +31,8 @@ jobs:
           echo '{"appId":"com.braisesstudio.braises","appName":"Braises","webDir":"www","plugins":{"SocialLogin":{"providers":{"google":true,"facebook":false,"apple":false,"twitter":false}}}}' > capacitor.config.json
           npm install @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor-community/admob@9 @capgo/capacitor-social-login@9
           npx cap add android
-          # Identifiant AdMob de TEST de Google, à remplacer plus tard
-          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
+          # Identifiant AdMob de l'application Braises
+          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9873463967836130~5447697248"/></application>#' android/app/src/main/AndroidManifest.xml
           grep -q APPLICATION_ID android/app/src/main/AndroidManifest.xml
       - name: Mettre le logo
         run: |
