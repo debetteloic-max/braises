@@ -14,21 +14,26 @@ jobs:
         with: { node-version: 24 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: cle-test-v1 }
+      - name: Installer la clé de signature
+        env:
+          CLE_TEST: ${{ secrets.CLE_TEST }}
+        run: |
+          test -n "$CLE_TEST" || { echo "Il manque le secret CLE_TEST (Settings > Secrets and variables > Actions)"; exit 1; }
+          mkdir -p ~/.android
+          echo "$CLE_TEST" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android >/dev/null
       - name: Préparer le projet
         run: |
-          mkdir -p app/www ~/.android
+          mkdir -p app/www
           cp index.html app/www/
           cd app
           echo '{"name":"braises","version":"1.0.0","private":true}' > package.json
-          echo '{"appId":"com.braisesstudio.braises","appName":"Braises","webDir":"www"}' > capacitor.config.json
-          npm install @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor-community/admob@9
+          echo '{"appId":"com.braisesstudio.braises","appName":"Braises","webDir":"www","plugins":{"SocialLogin":{"providers":{"google":true,"facebook":false,"apple":false,"twitter":false}}}}' > capacitor.config.json
+          npm install @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor-community/admob@9 @capgo/capacitor-social-login@9
           npx cap add android
           # Identifiant AdMob de TEST de Google, à remplacer plus tard
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
           grep -q APPLICATION_ID android/app/src/main/AndroidManifest.xml
-          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
       - name: Mettre le logo
         run: |
           res=app/android/app/src/main/res
