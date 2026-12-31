@@ -541,6 +541,10 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 /* appli Android : le texte est agrandi selon le téléphone, la rangée doit rester dans l’écran */
 #ecran-accueil .rangee-a{box-sizing:border-box;width:100%;max-width:100vw;padding:0 10px!important}
 #ecran-accueil .rangee-a button:not(.c):not(.m):not(.on):not(.go),#ecran-accueil .rangee-a #ligne-a:not(.c):not(.m):not(.on):not(.go){flex:1 1 0!important;width:0!important;min-width:0!important;margin:6px 0!important;padding:8px 3px!important;line-height:1.15;align-self:stretch!important;height:auto!important}
+html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:200;pointer-events:none;background:#0c0710}
+html::before{top:0;height:env(safe-area-inset-top,0px)}
+html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
+#fete,#tuto,#zoom,#pile-face,.fin{box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
@@ -842,7 +846,7 @@ async function ordi(){
     const att=q.table.filter(m=>m.pret);if(!att.length)break;
     const [m,x]=A.diff==="facile"?[att[0],permis(o,"h")?"h":o.table.find((y,i)=>permis(o,i))]:choisir(att,o);await frappeObj(m,x);m.pret=false;
   }
-  if(!A.fin){debut(0);verifie()}
+  if(!A.fin){debut(0);verifie();A.adv="À toi de jouer"}
   occupe=false;rendre();
 }
 const creature=(m,attr,mien)=>{const neuf=!m.vu,o=A.q[1],idx=+attr.replace(/\D/g,""),vise=!mien&&choix!==null?(permis(o,idx)?"cible":"bloque"):"";
@@ -860,7 +864,7 @@ function lancer(premier){
   const o=document.createElement("div");o.id="pile-face";o.setAttribute("role","status");
   o.innerHTML=`<div class="piece ${premier?"pile":""}"><div class="face-or" aria-label="Face"></div><div class="pile-or" aria-label="Pile"></div></div><p></p>`;document.body.append(o);
   setTimeout(()=>{o.querySelector("p").textContent=premier?"PILE : l’adversaire commence. Tu reçois « Éclat de Braise ».":"FACE : tu commences !";son(500)},1500);
-  setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;if(premier)ordi();else rendre()},2700);
+  setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;if(premier)ordi();else{A.adv="À toi de jouer";rendre()}},2700);
 }
 function eclat(i){const q=A.q[i];q.eclat=false;q.mana++;son(700)}
 const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte">🔍</span>';
@@ -1250,7 +1254,7 @@ if(rg.enCours)classer(false);
 saison();rendre();
 document.getElementById("pub").addEventListener("cancel",ev=>ev.preventDefault());
 if(!s.vipRemis){s.vip=false;s.vipRemis=true;rendre()}
-if(!s.tuto)montrer();else demanderPseudo();
+s.tuto=true;demanderPseudo();
 function nettoyer(t){return t.replace(/[<>&"`]/g,"").trim().slice(0,16)}
 const HISTOIRE=["Autrefois, les Titans de Feu et de Givre se livraient une guerre sans fin, réduisant les royaumes en cendres.","De ce cataclysme naquirent les Braises : des éclats de magie pure capables de sceller l’âme des créatures dans des cartes anciennes.","Aujourd’hui, les invocateurs convergent vers le Colisée des Cendres. Forgeras-tu ton deck pour devenir Maître des Braises ?"];
 function intro(fin){
@@ -1524,7 +1528,7 @@ async function tourGuide(){
   if(moi_.max===1){lui.table.push({k:6,atk:1,pv:1,pret:false,sommeil:false});A.adv=`${A.nom} pose une créature`;son(400)}
   else{lui.pv=moi_.table.reduce((t,m)=>t+m.atk,0);A.adv=`${A.nom} est affaibli !`}
   rendre();await pause(800);if(A!==partie_){occupe=false;return}
-  debut(0);occupe=false;rendre();
+  debut(0);A.adv="À toi de jouer";occupe=false;rendre();
 }
 function majGuide(){
   document.getElementById("coach")?.remove();
