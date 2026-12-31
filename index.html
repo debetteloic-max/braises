@@ -533,6 +533,9 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 #enligne{text-align:center}#enligne h2{margin:0 0 8px;font-size:1.25rem}#enligne .code{font:900 2.6rem Cinzel,serif;letter-spacing:.25em;color:#ffd66b;margin:8px 0;user-select:all;-webkit-user-select:all}
 #enligne input{display:block;width:100%;margin:8px 0;padding:12px;text-align:center;text-transform:uppercase;letter-spacing:.3em;font-size:1.4rem;border-radius:12px}
 #enligne .etat{min-height:1.4em;color:#ffd66b}
+#enligne div>button{margin:2px 4px}#enligne div p{margin:6px 0}#enligne input{margin:4px 0!important;padding:8px!important}#enligne hr{margin:6px 0;border:0;border-top:1px solid #e9b94955}#enligne .elo{margin:4px 0}#enligne .elo b{color:#ffd66b;font-size:1.3rem}
+#enligne .cherche{font-size:2.4rem;margin:6px 0;animation:chercher 1.2s ease-in-out infinite}@keyframes chercher{50%{transform:scale(1.3) rotate(12deg)}}
+#enligne .top-l{display:block;max-height:45vh;overflow:auto;padding:0 0 0 2em;text-align:left}#enligne .top-l li{display:list-item!important;width:auto;margin:6px 0}#enligne .top-l li b{float:right;color:#ffd66b}#enligne .top-l li.vous span{color:#ffd66b}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
@@ -546,7 +549,7 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 <dialog id="reglages" aria-labelledby="reg-titre"><h2 id="reg-titre">Paramètres</h2><label style="display:block;margin:4px;padding:8px 12px;background:#2a1745;border-radius:12px"><input type="checkbox" id="sons" checked> Activer les sons</label><button id="regles-btn">Règles du jeu</button><button id="aide">Revoir le tutoriel</button><button id="revoir">Revoir l’histoire</button><button id="guide-btn">Combat guidé</button><button class="go" id="reg-fermer">Fermer</button></dialog>
 <dialog id="quetes" class="fenetre" aria-labelledby="qu-titre"><h2 id="qu-titre">📜 Quêtes du jour</h2><div></div><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="aventure" class="fenetre" aria-label="Aventure"><div></div></dialog>
-<dialog id="enligne" class="fenetre" aria-label="Duel en ligne"><h2>🌐 Duel entre amis</h2><div></div><p class="etat" role="status"></p><button data-l="fermer">Fermer</button></dialog>
+<dialog id="enligne" class="fenetre" aria-label="Duel en ligne"><h2>🌐 En ligne</h2><div></div><p class="etat" role="status"></p><button data-l="fermer">Fermer</button></dialog>
 <dialog id="taux" class="fenetre"><h2>Taux de tirage</h2><p></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="choix-pseudo" class="fenetre" aria-labelledby="cp-titre"><h2 id="cp-titre">Choisis ton pseudo</h2><p>De 3 à 16 caractères.</p><input id="cp-champ" maxlength="16" aria-label="Pseudo" autocomplete="off" style="width:100%;padding:12px;font-size:1.1rem;text-align:center;border-radius:12px"><div class="choix-av"></div><p id="cp-erreur" role="alert"></p><button class="go" id="cp-ok" style="display:block;margin:0 auto">Commencer</button></dialog>
 <dialog id="paiement" class="fenetre" aria-labelledby="pai-titre" style="text-align:center"><h2 id="pai-titre">Paiement</h2><p>Paiement via Google Play Billing (bientôt disponible sur Android)</p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
@@ -858,7 +861,7 @@ const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte">�
 function banniere(){
   const gagne=A.q[1].pv<=0,pieces=A.fin.match(/\+(\d+) pièces/),elo=A.fin.match(/· ([+-]?\d+) Elo \((\d+)\)\./),suite=elo?A.fin.slice(elo.index+elo[0].length).trim():"";
   A.finA=A.finA||performance.now();
-  return `<div class="fin ${gagne?"gagne":""}" role="dialog" aria-label="${gagne?"Victoire":"Défaite"}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s">${gagne?Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join(""):""}<div><h2>${gagne?"VICTOIRE !":"DÉFAITE"}</h2>${A.ligne?`<p><small>Duel entre amis${A.raison?" · "+A.raison:""}</small></p>`:A.guide!==undefined?"<p><small>Premier combat terminé : tu connais les bases !</small></p>":A.chap!==undefined?`<p><small>Aventure · Chapitre ${A.chap+1}</small></p>`:A.rapide?"<p><small>Mode Entraînement (Sans Elo)</small></p>":""}${(A.chap!==undefined||A.guide!==undefined||A.ligne)&&!(pieces&&+pieces[1])?"":`<p>🪙 <b>+${pieces?pieces[1]:0}</b> pièces</p>`}${elo?`<p>🏆 <b>${elo[1]}</b> Elo (total ${elo[2]})</p>`:""}${suite?`<p><small>${suite}</small></p>`:""}${A.ligne?'<span><button class="go" data-a="fin-ligne">Terminer</button></span>':A.guide!==undefined?'<span><button class="go" data-a="fin-guide">Terminer</button></span>':A.chap!==undefined?boutonsChapitre(gagne):'<span><button class="go" data-a="partie">Rejouer</button><button data-a="quitter">Retour au menu</button></span>'}</div></div>`;
+  return `<div class="fin ${gagne?"gagne":""}" role="dialog" aria-label="${gagne?"Victoire":"Défaite"}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s">${gagne?Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join(""):""}<div><h2>${gagne?"VICTOIRE !":"DÉFAITE"}</h2>${A.ligne?`<p><small>${A.classe?"Duel classé":"Duel entre amis"}${A.raison?" · "+A.raison:""}</small></p>${A.bilan?`<p><b>${A.bilan}</b></p>`:""}`:A.guide!==undefined?"<p><small>Premier combat terminé : tu connais les bases !</small></p>":A.chap!==undefined?`<p><small>Aventure · Chapitre ${A.chap+1}</small></p>`:A.rapide?"<p><small>Mode Entraînement (Sans Elo)</small></p>":""}${(A.chap!==undefined||A.guide!==undefined||A.ligne)&&!(pieces&&+pieces[1])?"":`<p>🪙 <b>+${pieces?pieces[1]:0}</b> pièces</p>`}${elo?`<p>🏆 <b>${elo[1]}</b> Elo (total ${elo[2]})</p>`:""}${suite?`<p><small>${suite}</small></p>`:""}${A.ligne?'<span><button class="go" data-a="fin-ligne">Terminer</button></span>':A.guide!==undefined?'<span><button class="go" data-a="fin-guide">Terminer</button></span>':A.chap!==undefined?boutonsChapitre(gagne):'<span><button class="go" data-a="partie">Rejouer</button><button data-a="quitter">Retour au menu</button></span>'}</div></div>`;
 }
 function arene(){
   if(!A)return accueil();
@@ -1591,7 +1594,7 @@ function expliquer(e){
 }
 const boiteL=()=>document.getElementById("enligne");
 const etatL=t=>boiteL().querySelector(".etat").textContent=t;
-const menuL=()=>{boiteL().querySelector("div").innerHTML='<button class="go" data-l="creer">Créer une partie</button><p>ou rejoins ton ami avec son code :</p><input id="code-l" maxlength="5" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button class="go" data-l="rejoindre">Rejoindre</button><p><small>Sans Elo et sans récompense pour l’instant. Ton pseudo et ton avatar de personnage sont visibles par ton ami.</small></p>';etatL("")};
+const menuL=()=>{const e=s.eloL;boiteL().querySelector("div").innerHTML=`<p class="elo">${e?`Ton Elo en ligne : <b>${e.elo|0}</b><br><small>${e.v|0} victoire(s) · ${e.d|0} défaite(s)</small>`:"Elo de départ : <b>1000</b>"}</p><button class="go" data-l="chercher">⚔️ Trouver un adversaire (classé)</button><button data-l="classement">🏆 Classement</button><hr><p>Ou joue avec un ami (sans Elo) :</p><button data-l="creer">Créer une partie</button><input id="code-l" maxlength="5" placeholder="CODE" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button data-l="rejoindre">Rejoindre</button><p><small>Ton pseudo et ton avatar de personnage sont visibles par les autres joueurs.</small></p>`;etatL("")};
 function monProfil(uid){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
@@ -1623,16 +1626,17 @@ async function rejoindrePartie(code){
   demarrerDuel((await delai(ref.get())).val());
 }
 function demarrerDuel(d){
-  const S=salon;S.lance=true;
+  const S=salon;S.lance=true;if(S.attente)libererFile(S);
   const moi_=d[S.role],lui=d[S.role==="h"?"g":"h"];
   const propre=x=>Array.isArray(x.deck)&&x.deck.length===20&&x.deck.every(k=>Number.isInteger(k)&&L[k]);
   if(!propre(moi_)||!propre(lui)){quitterDuel();ouvrirLigne();return etatL("Les données de la partie ne sont pas valides.")}
   const joueur=x=>({elem:x.deck.reduce((t,k)=>(t[L[k].e]++,t),[0,0,0,0,0,0]),pv:25,mana:0,max:0,main:[],table:[],deck:[...x.deck]});
   const jeCommence=(d.premier===0)===(S.role==="h"),av=BOTS[lui.av]?lui.av:0;
   boiteL().close();montrerAccueil(false);vue="arene";ecran="";choix=null;occupe=false;
-  A={rapide:true,ligne:true,fin:"",nom:nettoyer(String(lui.nom))||"Adversaire",titre:"Duel entre amis",perso:av,graine:d.graine|0,k:0,tour:jeCommence?0:1,q:[joueur(moi_),joueur(lui)]};
+  A={rapide:true,ligne:true,classe:!!d.classe,fin:"",nom:nettoyer(String(lui.nom))||"Adversaire",titre:d.classe?"Duel classé":"Duel entre amis",perso:av,graine:d.graine|0,k:0,tour:jeCommence?0:1,q:[joueur(moi_),joueur(lui)]};
   A.q.forEach(q=>{for(let i=0;i<3;i++)pioche(q)});
   A.q[jeCommence?1:0].eclat=true;debut(A.tour);
+  if(d.classe)suivreResultat(A,S,Number(lui.elo)||1000);
   A.adv=jeCommence?"Tu commences !":`${A.nom} commence`;rendre();
   const partie_=A,autre=S.role==="h"?"g":"h";
   S.chaine=Promise.resolve();
@@ -1668,19 +1672,131 @@ function jouerCoup(c){
   salon.ref.child("coups").push({...c,r:salon.role});enfiler(0,c);
 }
 function quitterDuel(){
-  const S=salon;salon=null;
-  if(S){clearTimeout(S.absent);["coups","g","forfait","parti/h","parti/g"].forEach(c=>S.ref.child(c).off());S.ref.off();if(S.presence)S.presence.off();
+  const S=salon;salon=null;recherche++;
+  if(S&&S.attente)libererFile(S);
+  if(S){clearTimeout(S.absent);["coups","g","go","forfait","parti/h","parti/g"].forEach(c=>S.ref.child(c).off());S.ref.off();if(S.presence)S.presence.off();
     S.ref.child("parti/"+S.role).onDisconnect().cancel();setTimeout(()=>S.ref.remove().catch(()=>{}),S.lance?20000:0)}
   if(A&&A.ligne){A=null;choix=null;occupe=false;rendre();montrerAccueil(true)}
 }
-function ouvrirLigne(){const f=boiteL();if(!salon)menuL();if(!f.open)f.showModal()}
+// Recherche d’adversaire et Elo en ligne (chaque téléphone met à jour son propre classement)
+var recherche=0;
+const garder=()=>{try{localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}};
+const nouvelElo=(moi_,adv,score,nb)=>Math.max(100,Math.min(5000,Math.round(moi_+(nb<10?40:24)*(score-1/(1+10**((adv-moi_)/400))))));
+async function lireElo(base,uid){
+  const d=(await delai(base.ref("joueurs/"+uid).get())).val()||{};
+  return{elo:Number(d.elo)||1000,v:d.v|0,d:d.d|0};
+}
+// Enregistre le duel classé en attente. Sans résultat connu (jeu fermé en plein combat), c’est une défaite.
+var fileElo=Promise.resolve();
+function reglerElo(){
+  const r=fileElo.then(async()=>{
+    const x=s.duelEnCours;if(!x)return null;
+    const {uid,base}=await connecter(),e=await lireElo(base,uid);
+    if(x.uid&&x.uid!==uid){delete s.duelEnCours;garder();return null}
+    const score=x.score??0,avant=e.elo;
+    e.elo=nouvelElo(avant,x.adv,score,e.v+e.d);if(score===1)e.v++;if(score===0)e.d++;
+    await delai(base.ref("joueurs/"+uid).set({nom:pseudo(),av:BOTS[s.avatar]?s.avatar:0,elo:e.elo,v:e.v,d:e.d}));
+    if(s.duelEnCours===x)delete s.duelEnCours;
+    s.eloL=e;garder();return{avant,apres:e.elo};
+  });
+  fileElo=r.catch(()=>{});return r;
+}
+async function majElo(){
+  try{
+    const {uid,base}=await connecter();
+    if(s.duelEnCours&&!(A&&A.ligne))await reglerElo();
+    s.eloL=await lireElo(base,uid);garder();
+    if(boiteL().open&&!salon&&boiteL().querySelector("[data-l=chercher]"))menuL();
+  }catch(e){console.warn(e)}
+}
+function suivreResultat(partie_,S,adv){
+  s.duelEnCours={uid:S.uid,adv};garder();
+  let fin="";
+  Object.defineProperty(partie_,"fin",{enumerable:true,get:()=>fin,set:v=>{
+    const premier=!fin&&!!v;fin=v;if(!premier||!s.duelEnCours)return;
+    const nul=partie_.q[0].pv<=0&&partie_.q[1].pv<=0;
+    s.duelEnCours.score=nul?.5:String(v).startsWith("Victoire")?1:0;garder();
+    reglerElo().then(r=>{if(r)partie_.bilan=`Elo ${r.avant} → ${r.apres} (${r.apres>=r.avant?"+":""}${r.apres-r.avant})`})
+      .catch(e=>{console.warn(e);partie_.bilan="Elo pas encore enregistré : il le sera à ta prochaine connexion."})
+      .finally(()=>{if(A===partie_)rendre()});
+  }});
+}
+async function heureServeur(base){const v=await delai(base.ref(".info/serverTimeOffset").once("value"));return Date.now()+(v.val()||0)}
+function libererFile(S){
+  S.attente=false;clearInterval(S.battement);
+  S.base.ref("attente").onDisconnect().cancel();
+  S.base.ref("attente").transaction(v=>v&&v.uid===S.uid?null:v).catch(()=>{});
+}
+function vueRecherche(texte){
+  boiteL().querySelector("div").innerHTML=`<p class="cherche">⚔️</p><p>${texte}</p><p id="chrono">0 s</p><button data-l="menu">Annuler</button>`;etatL("");
+}
+async function chercherAdversaire(){
+  const mon=++recherche,annule=()=>mon!==recherche,debut_=Date.now();
+  vueRecherche("Recherche d’un adversaire… Garde cette fenêtre ouverte.");
+  const chrono=setInterval(()=>{const c=document.getElementById("chrono");if(annule()||!c)return clearInterval(chrono);c.textContent=Math.round((Date.now()-debut_)/1000)+" s"},1000);
+  const {uid,base}=await connecter();
+  if(s.duelEnCours)await reglerElo();
+  const mienElo=await lireElo(base,uid);s.eloL=mienElo;garder();
+  const file=base.ref("attente"),lettres="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const profil=()=>({...monProfil(uid),elo:mienElo.elo});
+  while(!annule()){
+    const maintenant=await heureServeur(base);
+    const code=Array.from({length:5},()=>lettres[Math.random()*lettres.length|0]).join(""),ref=base.ref("parties/"+code);
+    const cree=await delai(ref.transaction(v=>v?undefined:{h:profil(),graine:Math.random()*1e9|0,premier:Math.random()<.5?0:1,t:Date.now(),classe:true}));
+    if(annule()){if(cree.committed)ref.remove();return}
+    if(!cree.committed)continue;
+    let prise=null;
+    await delai(file.transaction(v=>{
+      prise=null;
+      if(v&&v.uid!==uid&&maintenant-v.t<25000){prise={code:v.code};return null}
+      return{uid,code,t:maintenant};
+    }));
+    if(annule()){ref.remove();file.transaction(v=>v&&v.uid===uid?null:v);return}
+    if(!prise){
+      // Personne en attente : on reste dans la file
+      const S=salon={ref,code,role:"h",base,uid,attente:true};
+      file.onDisconnect().remove();
+      S.battement=setInterval(async()=>{
+        if(salon!==S||S.lance)return clearInterval(S.battement);
+        const t=await heureServeur(base);
+        if(salon===S&&!S.lance)file.transaction(v=>!v||v.uid===uid?{uid,code,t}:v);
+      },8000);
+      ref.on("value",v=>{const d=v.val();if(salon!==S||!d||!d.g||S.lance)return;S.lance=true;
+        ref.child("go").set(true).then(()=>{if(salon===S)demarrerDuel(d)})});
+      return;
+    }
+    // Un joueur attend : on rejoint sa partie
+    ref.remove();
+    const autre=base.ref("parties/"+prise.code),d=(await delai(autre.get())).val();
+    if(!d||!d.h||d.g||annule())continue;
+    const r=await delai(autre.child("g").transaction(v=>v?undefined:profil()));
+    if(!r.committed)continue;
+    const pret=await new Promise(oui=>{const go=autre.child("go"),fin=x=>{clearTimeout(t);go.off();oui(x)},t=setTimeout(()=>fin(false),8000);go.on("value",v=>{if(v.val())fin(true)})});
+    if(!pret||annule()){autre.child("g").remove().catch(()=>{});continue}
+    salon={ref:autre,code:prise.code,role:"g",base,uid};
+    demarrerDuel((await delai(autre.get())).val());
+    return;
+  }
+}
+async function montrerClassement(){
+  etatL("Chargement…");
+  const {uid,base}=await connecter(),r=await delai(base.ref("joueurs").orderByChild("elo").limitToLast(20).get()),l=[];
+  r.forEach(x=>{l.unshift({id:x.key,...x.val()})});
+  const zone=boiteL().querySelector("div");
+  zone.innerHTML=`<p><b>🏆 Meilleurs joueurs en ligne</b></p><ol class="top-l"></ol><button data-l="menu">Retour</button>`;
+  for(const j of l){const li=document.createElement("li"),n=document.createElement("span"),e=document.createElement("b");
+    n.textContent=nettoyer(String(j.nom||""))||"Joueur";e.textContent=Number(j.elo)|0;if(j.id===uid)li.className="vous";li.append(n,e);zone.querySelector("ol").append(li)}
+  etatL(l.length?"":"Personne n’est encore classé.");
+}
+function ouvrirLigne(){const f=boiteL();if(!salon)menuL();if(!f.open)f.showModal();if(!salon)majElo()}
 document.getElementById("ligne-a").addEventListener("click",ouvrirLigne);
-boiteL().addEventListener("close",()=>{if(salon&&!salon.lance)quitterDuel()});
+boiteL().addEventListener("close",()=>{if(salon&&salon.lance)return;recherche++;if(salon)quitterDuel()});
 boiteL().addEventListener("click",ev=>{
   const b=ev.target.closest("[data-l]");if(!b)return;ev.stopPropagation();const a=b.dataset.l;
   if(a==="fermer")return boiteL().close();
+  if(a==="menu"){quitterDuel();return menuL()}
   const code=document.getElementById("code-l")?.value||"";
-  b.disabled=true;(a==="creer"?creerPartie():rejoindrePartie(code)).catch(e=>{console.warn(e);etatL(expliquer(e))}).finally(()=>b.disabled=false);
+  b.disabled=true;({creer:creerPartie,rejoindre:()=>rejoindrePartie(code),chercher:chercherAdversaire,classement:montrerClassement}[a])().catch(e=>{console.warn(e);etatL(expliquer(e))}).finally(()=>b.disabled=false);
 });
 // Pendant un duel, les coups passent par ici avant d’être appliqués
 window.addEventListener("click",ev=>{
@@ -1690,7 +1806,7 @@ window.addEventListener("click",ev=>{
   if(d.a==="fin-ligne"){prendre();quitterDuel();return}
   if(b.id==="quitter"){prendre();
     if(A.fin)return quitterDuel();
-    if(A.sur){salon.ref.child("coups").push({t:"q",r:salon.role});return quitterDuel()}
+    if(A.sur){salon.ref.child("coups").push({t:"q",r:salon.role});A.fin="Défaite.";return quitterDuel()}
     A.sur=true;const p=A;rendre();setTimeout(()=>{if(A===p&&A.sur){A.sur=false;rendre()}},3000);return}
   if(A.fin)return;
   const monTour=A.tour===0&&!occupe,q=A.q[0];
