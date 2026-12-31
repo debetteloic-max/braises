@@ -538,6 +538,9 @@ h1{font-size:2rem;line-height:1.25;margin:8px 0 4px}
 #enligne .top-l{display:block;max-height:45vh;overflow:auto;padding:0 0 0 2em;text-align:left}#enligne .top-l li{display:list-item!important;width:auto;margin:6px 0}#enligne .top-l li b{float:right;color:#ffd66b}#enligne .top-l li.vous span{color:#ffd66b}
 #compte{text-align:center}#compte h2{margin:0 0 8px;font-size:1.25rem}#compte .etat{min-height:1.4em;color:#ffd66b}#compte div>button{display:block;width:100%;margin:8px 0}
 #compte label{display:block;margin:8px 0}#compte button.danger{background:#5a1420;border:1px solid #e0566a;color:#fff}a.conf{color:#ffd66b;font-size:.85rem}#reglages p{text-align:center;margin:4px 0}
+/* appli Android : le texte est agrandi selon le téléphone, la rangée doit rester dans l’écran */
+#ecran-accueil .rangee-a{box-sizing:border-box;width:100%;max-width:100vw;padding:0 10px!important}
+#ecran-accueil .rangee-a button:not(.c):not(.m):not(.on):not(.go),#ecran-accueil .rangee-a #ligne-a:not(.c):not(.m):not(.on):not(.go){flex:1 1 0!important;width:0!important;min-width:0!important;margin:6px 0!important;padding:8px 3px!important;line-height:1.15;align-self:stretch!important;height:auto!important}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
