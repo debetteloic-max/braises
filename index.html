@@ -752,8 +752,8 @@ function verifie(){
   if(A.ligne&&(A.q[0].pv<=0||A.q[1].pv<=0))A.fin=A.q[1].pv<=0?"Victoire !":"Défaite.";
   else if(A.guide!==undefined&&A.q[1].pv<=0){const g=s.guideFait?0:100;s.guideFait=true;moi.p+=g;A.fin=`Victoire ! +${g} pièces`}
   else if(A.chap!==undefined&&(A.q[0].pv<=0||A.q[1].pv<=0))finChapitre(A.q[1].pv<=0);
-  else if(A.q[1].pv<=0){if(A.rapide)s.rapidV=(s.rapidV||0)+1;const g=(A.rapide?30:150)*(s.vip?2:1);A.fin=`Victoire ! +${g} pièces`;moi.p+=g}
-  else if(A.q[0].pv<=0){const g=(A.rapide?0:30)*(s.vip?2:1);A.fin=`Défaite. +${g} pièces`;moi.p+=g}
+  else if(A.q[1].pv<=0){if(A.rapide)s.rapidV=(s.rapidV||0)+1;const g=(A.rapide?75:200)*(s.vip?2:1);A.fin=`Victoire ! +${g} pièces`;moi.p+=g}
+  else if(A.q[0].pv<=0){const g=(A.rapide?20:75)*(s.vip?2:1);A.fin=`Défaite. +${g} pièces`;moi.p+=g}
   if(A.fin){suivre("combat");if(A.q[1].pv<=0)suivre("victoire");A.fin+=classer(A.q[1].pv<=0)}
 }
 let occupe=false,audio;
@@ -1108,7 +1108,7 @@ function entrainement(){
   const d=s.diff||"normal",n=Math.min(20,valide().length);
   return `${modes()}<h2>Difficulté du bot</h2><div class="modes" role="group" aria-label="Difficulté">${Object.entries(DIFFS).map(([k,v])=>`<button data-diff="${k}" class="${k===d?"on":""}" aria-pressed="${k===d}">${v[0]}</button>`).join("")}</div>
   <p>${DIFFS[d][2]}</p><button class="go" data-a="partie">Combattre</button>
-  <p><small>Sans Elo. Victoire : +${s.vip?60:30} pièces.</small></p>
+  <p><small>Sans Elo. Victoire : +${s.vip?150:75} pièces.</small></p>
   <div class="offre stats-arene"><h3>Entraînement</h3><p>${n===20?"Paquet prêt":"Paquet"} <b>${n}/20 cartes</b></p>${n<20?"<p><small>Les places vides seront remplies au hasard.</small></p>":""}<p>Victoires en Partie Rapide <b>${s.rapidV||0}</b></p></div>`;
 }
 function accueil(){
@@ -1118,7 +1118,7 @@ function accueil(){
   const pct=suiv?Math.min(100,(rg.elo-min)/(suiv[1]-min)*100):100;
   return `${avis?`<p><b>${avis}</b></p>`:""}${ecu(rg.tier)}<h2>${n}</h2><p class="compteur"><b>${rg.elo} Elo</b></p><div class="jauge"><i style="width:${pct}%"></i></div>
   ${modes()}
-  ${s.mode==="rapide"?"<p>Sans Elo, sans effet sur ta série ni tes placements. Victoire : +"+(s.vip?60:30)+" pièces.</p>":`<p>${rg.jeux<5?`Matchs de placement : ${rg.jeux} / 5 (gains et pertes doublés)`:pr?`Combat de Promotion contre <b>${GARDIENS[rg.tier+1][0]}</b>, deck ${E[GARDIENS[rg.tier+1][1]][0]}`:suiv?`Promotion vers ${suiv[0]} à ${suiv[1]-1} Elo`:"Ligue la plus haute atteinte"}</p>`}
+  ${s.mode==="rapide"?"<p>Sans Elo, sans effet sur ta série ni tes placements. Victoire : +"+(s.vip?150:75)+" pièces.</p>":`<p>${rg.jeux<5?`Matchs de placement : ${rg.jeux} / 5 (gains et pertes doublés)`:pr?`Combat de Promotion contre <b>${GARDIENS[rg.tier+1][0]}</b>, deck ${E[GARDIENS[rg.tier+1][1]][0]}`:suiv?`Promotion vers ${suiv[0]} à ${suiv[1]-1} Elo`:"Ligue la plus haute atteinte"}</p>`}
   <button class="go" data-a="partie">${s.mode!=="rapide"&&pr?"Affronter le Gardien":"Combattre"}</button>
   <p><button data-e="profil">Mon Profil</button><button data-e="top">Classement Top 50</button></p>
   <div class="offre stats-arene"><p>Série de victoires <b>${rg.serie}</b></p><p>Record historique <b>${rg.record} Elo</b></p><p>Saison <b>${rg.saison.split("-").reverse().join("/")}</b></p></div>
@@ -1389,8 +1389,8 @@ const entete=document.createElement("header");entete.id="barre";entete.innerHTML
 entete.prepend(document.getElementById("retour-accueil"));document.querySelector("h1").before(entete);majAccueil();
 // Quêtes du jour : trois tirées au sort chaque jour, plus un bonus si les trois sont récupérées
 function catalogue(){return [
-  [["combat",2,"Termine 2 combats",{or:80}],["combat",3,"Termine 3 combats",{or:120}]],
-  [["creature",10,"Pose 10 créatures",{or:100}],["heros",8,"Attaque 8 fois le héros adverse",{or:120}]],
+  [["combat",2,"Termine 2 combats",{or:200}],["combat",3,"Termine 3 combats",{or:300}]],
+  [["creature",10,"Pose 10 créatures",{or:250}],["heros",8,"Attaque 8 fois le héros adverse",{or:300}]],
   [["victoire",2,"Gagne 2 combats",{pack:"std"}],["victoire",3,"Gagne 3 combats",{pack:"sup"}],["pack",2,"Ouvre 2 packs",{pack:"std"}]]]}
 function quetes(){
   const jour=new Date().toLocaleDateString("fr-CA");
@@ -1439,7 +1439,7 @@ function prixChapitre(r){return r.mythique?"💎 1 carte Mythique + 🪙 "+r.or:
 function finChapitre(gagne){
   const c=chapitres()[A.chap];
   if(!gagne){A.fin="Défaite. +0 pièces";return}
-  if(A.chap<(s.histoire||0)){const g=20;moi.p+=g;A.fin=`Victoire ! +${g} pièces`;return}
+  if(A.chap<(s.histoire||0)){const g=60;moi.p+=g;A.fin=`Victoire ! +${g} pièces`;return}
   s.histoire=A.chap+1;const r=c.prix;let extra="";
   moi.p+=r.or||0;
   if(r.pack)A.butin=unPack(r.pack),A.sachet=r.pack;
