@@ -1409,8 +1409,9 @@ document.addEventListener("pointermove",ev=>{if(appui&&Math.hypot(ev.clientX-dep
 window.addEventListener("click",ev=>{if(avale){avale=false;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener("contextmenu",ev=>{const el=ev.target.closest(VISABLES);if(el){ev.preventDefault();apercu(el)}else if(ev.target.closest("#zoom"))ev.preventDefault()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")document.getElementById("zoom")?.remove()});
-// Élément de l'adversaire, ou -1 pour le plateau classique (Gardiens, combat guidé, duels en ligne)
-function themePlateau(){return A.ligne||A.guide!==undefined||!BOTS[A.perso]?-1:BOTS[A.perso][3]}
+// Élément de l'adversaire, ou -1 pour le plateau classique (Gardiens, combat guidé)
+// En ligne : tiré parmi les 7 plateaux avec la graine du duel, donc identique sur les deux téléphones
+function themePlateau(){if(A.ligne)return (A.graine>>>0)%7-1;return A.guide!==undefined||!BOTS[A.perso]?-1:BOTS[A.perso][3]}
 // Vie du plateau. --s recale les animations sur l'horloge : elles ne repartent pas de zéro à chaque coup
 function viePlateau(){
   const n=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join("");
