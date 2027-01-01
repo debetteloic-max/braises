@@ -1171,7 +1171,17 @@ document.addEventListener("change",ev=>{
     controlerPhoto(t,c)};img.src=lecteur.result};
   lecteur.readAsDataURL(c.files[0]);
 });
+// Or des duels en ligne : pas pour un match trop court (anti-triche), 10 matchs payés par jour au maximum
+function payerLigne(){
+  if(!A||!A.ligne||!A.fin||A.paye)return;A.paye=true;
+  const gagne=A.fin.startsWith("Victoire"),j=new Date().toLocaleDateString("fr-CA");
+  if(!s.gainsLigne||s.gainsLigne.jour!==j)s.gainsLigne={jour:j,n:0};
+  if((!gagne&&A.raison)||Math.max(A.q[0].max,A.q[1].max)<5||s.gainsLigne.n>=10)return;
+  const g=(A.classe?(gagne?200:75):(gagne?75:20))*(s.vip?2:1);
+  s.gainsLigne.n++;moi.p+=g;A.fin=A.fin.replace(/^(Victoire !|Défaite\.)/,`$1 +${g} pièces`);garder();
+}
 function rendre(){
+  payerLigne();
   onglets.innerHTML=[["arene","Arène"],["paquet","Paquet"],["packs","Packs"],["cartes","Cartes"],["echange","Échange"],["boutique","Boutique"]].map(([v,t])=>`<button data-v="${v}" class="${v===vue?"on":""}">${t}</button>`).join("");
   let h=msg;
   if(vue==="arene")h=arene();
@@ -1985,7 +1995,7 @@ async function mkPublier(){
     const id=[0,1,2].map(i=>uid+"_"+i).find(x=>!mkMiennes.some(o=>o.id===x)&&!mkVol.has(x)&&!(s.mk||{})[x]);
     if(!id){mkMsg="<p>Tu as déjà 3 annonces. Retires-en une.</p>";return}
     const o={v:uid,p:pseudo().slice(0,20),d:f.d,w:f.w,n:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now()};
-    if((moi.c[o.d]||0)<2||!mkValide(o))return;
+    if((moi.c[o.d]||0)<1||!mkValide(o))return;
     ajoute(o.d,-1);s.mk[id]={d:o.d,w:o.w,n:o.n};mkJour().n++;garder();mkVol.add(id);
     const envoi_=base.ref("marche/"+id).set(o);
     envoi_.then(()=>{mkVol.delete(id);mkSauver()},e=>{console.warn(e);mkVol.delete(id);if(s.mk[id]&&s.mk[id].n===o.n){delete s.mk[id];ajoute(o.d,1);mkJour().n--;garder()}mkMsg="<p>L’annonce n’a pas pu partir. Ta carte est revenue.</p>";if(vue==="echange")rendre()});
@@ -2007,7 +2017,7 @@ async function mkRetirer(id){
 }
 async function mkAccepter(id){
   const o=mkAnnonces.find(x=>x.id===id);
-  if(!o||mkOccupe||!mkReste()||(moi.c[o.w]||0)<2)return;
+  if(!o||mkOccupe||!mkReste()||(moi.c[o.w]||0)<1)return;
   mkOccupe=true;mkMsg="";
   try{
     const {base,uid}=await mkBase();if(!uid){mkEtat="google";return}
@@ -2040,15 +2050,15 @@ function marcheEcran(){
   if(mkEtat==="erreur")return `${titre}<p>Le marché est inaccessible. Vérifie ta connexion internet.</p><button class="go" data-mk="actualiser">Réessayer</button>`;
   if(mkEtat!=="ok")return `${titre}<p>Chargement…</p>`;
   const reste=mkReste();
-  let h=`${titre}<p>${reste} échange${reste>1?"s":""} restant${reste>1?"s":""} aujourd’hui · même rareté, cartes en double</p>${mkMsg}`;
+  let h=`${titre}<p>${reste} échange${reste>1?"s":""} restant${reste>1?"s":""} aujourd’hui · échange entre cartes de même rareté</p>${mkMsg}`;
   if(mkForm){
-    const doubles=Object.keys(moi.c).map(Number).filter(k=>moi.c[k]>1).sort(mkOrdre),d=mkForm.d;
+    const doubles=ids().sort((a,b)=>(moi.c[b]>1)-(moi.c[a]>1)||mkOrdre(a,b)),d=mkForm.d;
     const voulues=d===null?[]:L.map((_,k)=>k).filter(k=>k!==d&&L[k].r===L[d].r).sort((a,b)=>!!moi.c[a]-!!moi.c[b]||mkOrdre(a,b));
-    h+=`<div class="offre echange"><h3>Nouvelle annonce</h3>${doubles.length?mkChoix("d","Carte que tu donnes",doubles):"<p>Il te faut une carte en double. Ouvre des packs !</p>"}${d!==null?mkChoix("w","Carte que tu veux",voulues):""}${d!==null&&mkForm.w!==null?mkDuo(d,mkForm.w,"Tu donnes","Tu reçois"):""}<button class="go" data-mk="publier" ${d!==null&&mkForm.w!==null&&reste?"":"disabled"}>Publier</button><br><button data-mk="fermer">Annuler</button></div>`;
+    h+=`<div class="offre echange"><h3>Nouvelle annonce</h3>${doubles.length?mkChoix("d","Carte que tu donnes",doubles):"<p>Tu n’as pas encore de carte. Ouvre des packs !</p>"}${d!==null&&moi.c[d]===1?"<p><small>⚠️ C’est ton seul exemplaire : elle quittera ta collection.</small></p>":""}${d!==null?mkChoix("w","Carte que tu veux",voulues):""}${d!==null&&mkForm.w!==null?mkDuo(d,mkForm.w,"Tu donnes","Tu reçois"):""}<button class="go" data-mk="publier" ${d!==null&&mkForm.w!==null&&reste?"":"disabled"}>Publier</button><br><button data-mk="fermer">Annuler</button></div>`;
   }else h+=`<button class="go" data-mk="nouveau" ${reste?"":"disabled"}>+ Publier une annonce</button><br><button data-mk="actualiser">🔄 Actualiser</button>`;
   h+=mkMiennes.map(o=>`<div class="offre"><h3>Ton annonce</h3>${mkDuo(o.d,o.w,"Tu donnes","Tu veux")}<button data-mk="retirer" data-i="${o.id}">Retirer l’annonce</button></div>`).join("");
-  const peut=o=>(moi.c[o.w]||0)>1,liste=[...mkAnnonces].sort((a,b)=>peut(b)-peut(a)).slice(0,20);
-  h+=liste.map(o=>`<div class="offre"><h3>${mkTexte(o.p)}</h3>${mkDuo(o.d,o.w,"Il donne","Il veut")}<button class="go" data-mk="accepter" data-i="${o.id}" ${peut(o)&&reste?"":"disabled"}>Accepter</button>${peut(o)?"":`<p><small>Il te faut ${L[o.w].n} en double.</small></p>`}</div>`).join("")||"<p>Aucune annonce pour l’instant. Publie la première !</p>";
+  const peut=o=>(moi.c[o.w]||0)>0,liste=[...mkAnnonces].sort((a,b)=>peut(b)-peut(a)).slice(0,20);
+  h+=liste.map(o=>`<div class="offre"><h3>${mkTexte(o.p)}</h3>${mkDuo(o.d,o.w,"Il donne","Il veut")}<button class="go" data-mk="accepter" data-i="${o.id}" ${peut(o)&&reste?"":"disabled"}>Accepter</button>${moi.c[o.w]===1?`<p><small>⚠️ Tu n’as qu’un seul ${L[o.w].n}.</small></p>`:""}${peut(o)?"":`<p><small>Tu n’as pas ${L[o.w].n}.</small></p>`}</div>`).join("")||"<p>Aucune annonce pour l’instant. Publie la première !</p>";
   return h;
 }
 document.getElementById("vue").addEventListener("click",ev=>{
@@ -2084,7 +2094,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 setTimeout(()=>{if(lireSync())connecter().then(comparer).catch(e=>console.warn(e))},800);
 // Publicité récompensée (AdMob), uniquement dans l’application Android. Identifiants de TEST de Google.
 // Passer PUBS_EN_TEST à false seulement pour la version publiée sur le Play Store (jamais de clics sur ses propres vraies pubs)
-var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-9873463967836130/2821533907",PUBS_EN_TEST=false,pubEnCours=false,adsPretes=null;
+var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-9873463967836130/2821533907",PUBS_EN_TEST=true,pubEnCours=false,adsPretes=null;
 function dansAppli(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
 function regieAds(){return dansAppli()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob||null}
 function boutiqueAppli(){
