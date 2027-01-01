@@ -577,8 +577,13 @@ body.album h1{display:none}body.album{background:radial-gradient(ellipse at 50% 
 #vue button.alb:active{translate:0 2px;filter:brightness(1.2)}
 .alb-info{font-size:.82rem;margin:8px 0}#vue .alb-info button{display:inline-block;margin:2px 0 2px 6px;padding:5px 11px;font-size:.76rem}
 .alb-nav{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;width:max-content;max-width:100%;margin:12px auto;align-items:center;justify-content:center;gap:6px;padding:4px 6px;border:2px solid #d9a441;border-radius:99px;background:linear-gradient(#33262f,#130d14);box-shadow:0 5px 16px #000d,0 0 14px #ff8a1f44}
-#vue .alb-nav button{margin:0;padding:0;width:46px;height:40px;border:0;background:none;box-shadow:none;color:#ffd66b;font-size:1.05rem}.alb-nav label{white-space:nowrap;color:#e9d3a0!important;font-weight:800}
-#vue .alb-nav select{margin:0;padding:8px 6px;border:1px solid #c9982f66;border-radius:10px;background:#0c080e;color:#ffe49a;font:800 .9rem Nunito,sans-serif}
+#vue .alb-nav button{margin:0;padding:0;width:46px;height:40px;border:0;background:none;box-shadow:none;color:#ffd66b;font-size:1.05rem}
+#vue .alb-nav .alb-choix{width:auto;padding:0 12px;border-inline:1px solid #c9982f66;border-radius:0;color:#e9d3a0;font:800 .92rem Nunito,sans-serif;white-space:nowrap}.alb-choix b{color:#ffd66b;font-size:1.1rem}
+#sommaire[open]{display:flex;flex-direction:column;max-height:min(84vh,640px);box-sizing:border-box;padding:16px 12px;text-align:center;background:linear-gradient(#241a22,#100c12)}#sommaire h2{margin:0}#sommaire>p{margin:4px 0 10px;font-size:.82rem}#sommaire>.go{align-self:center;margin:12px 0 0}
+.som-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow-y:auto;min-height:0;padding:4px;overscroll-behavior:contain}
+#sommaire .som-grille button{box-sizing:border-box;margin:0;padding:7px 5px 5px;min-height:58px;border:1px solid #a47a2c77;border-radius:9px;background:linear-gradient(150deg,#2b262f,#0e0b11);box-shadow:inset 0 2px 7px #000b;color:#c9a35c}
+.som-grille b{display:block;font:900 1.1rem Cinzel,Georgia,serif}.som-grille i{display:block;height:4px;margin:4px 0 2px;border-radius:9px;background:#000a;overflow:hidden}.som-grille u{display:block;height:100%;background:linear-gradient(90deg,#b8661a,#ffd66b)}.som-grille small{font:700 .6rem Nunito,sans-serif;color:#a8946a!important}
+#sommaire .som-grille button.plein{border-color:#ffd66b;color:#ffe49a;background:linear-gradient(150deg,#5a3d12,#22160a)}#sommaire .som-grille button.ici{border:2px solid #ffc857;color:#22103a;text-shadow:none;background:linear-gradient(#ffd66b,#ff8a3d);box-shadow:0 0 12px #ffb347aa}.som-grille .ici small{color:#3a1c08!important}
 .alb-outils{margin:18px 0 8px;padding-top:12px;border-top:1px solid #c9982f44}
 #case-vide{text-align:center;background:linear-gradient(#241a22,#100c12)}#case-vide .grand{width:120px;margin:0 auto 10px}#case-vide .pt{display:inline-block;width:11px;height:11px;border-radius:50%}
 @media(min-width:700px){body.album main{max-width:860px}.alb-grille{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.alb-nom{font-size:.78rem}.alb-tete{max-width:620px;margin-inline:auto}}
@@ -655,7 +660,7 @@ body.album h1{display:none}body.album{background:radial-gradient(ellipse at 50% 
 <li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b>⚔️ L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
 <li><b>⏱️ Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
-<li><b>♻️ Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte. Un pack coûte 100 pièces.</li>
+<li><b>♻️ Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte, ainsi que celles de ton paquet. Un pack coûte 100 pièces.</li>
 </ol><button class="go" id="regles-fermer">J’ai compris</button></dialog><div id="tuto" role="dialog" aria-modal="true" hidden><div><h2></h2><p></p><button></button><button>Passer</button></div></div>
 </main><script>
 const E=[["Feu","#ff5a36"],["Eau","#1e90ff"],["Plante","#22b455"],["Foudre","#eab308"],["Ombre","#7c3aed"],["Glace","#22c8d6"]];
@@ -798,7 +803,7 @@ function partie(){
   if(rapide)delete rg.enCours;else rg.enCours={promo:pr,bot};rg.enFeu=mes.filter(k=>L[k].e===0).length>=10;
   A={rapide,diff:rapide?s.diff||"normal":"",q:[joueur(mes),joueur(deckBot(rapide?DIFFS[s.diff||"normal"][1]:pr?rg.tier+1:rg.tier,g?g[1]:null))],fin:"",nom:g?g[0].split(",")[0]:rapide?`Bot ${DIFFS[s.diff||"normal"][0]}`:`Bot (${bot} Elo)`};
   A.q.forEach(q=>{for(let i=0;i<3;i++)pioche(q)});
-  choix=null;
+  choix=null;if(g)A.decor=g[1];
   if(!pr){A.perso=Math.random()*BOTS.length|0;A.nom=BOTS[A.perso][0];A.titre=BOTS[A.perso][1]+" · "+(rapide?DIFFS[s.diff||"normal"][0]:bot+" Elo")}
   const premier=Math.random()<.5?0:1;A.q[1-premier].eclat=true;if(premier===0)debut(0);lancer(premier);
 }
@@ -974,7 +979,9 @@ function arene(){
 }
 const pages=()=>{const n=Math.ceil(ids().length/20);return n>1?`<button data-p="-1" ${page?"":"disabled"}>Précédent</button> ${page+1} / ${n} <button data-p="1" ${page<n-1?"":"disabled"}>Suivant</button>`:""};
 const PRIX={Commune:5,"Peu commune":10,Rare:25,"Super Rare":50,"Épique":100,"Légendaire":300,Mythique:1500};
-const gain=()=>ids().reduce((t,k)=>t+(moi.c[k]-1)*PRIX[L[k].r],0);
+// Exemplaires gardés à la vente : un de chaque, plus ceux qui sont dans le paquet
+const gardes=()=>{const g={};valide().forEach(k=>g[k]=(g[k]||0)+1);return k=>Math.max(1,g[k]||0)};
+const gain=()=>{const g=gardes();return ids().reduce((t,k)=>t+Math.max(0,moi.c[k]-g(k))*PRIX[L[k].r],0)};
 const FETES={Commune:["#e5e7eb",12,[260],"Un nouveau pack",0],"Peu commune":["#4ade80",20,[300,360],"Peu commune",0],Rare:["#3b82f6",35,[330,495],"Une carte rare !",1],"Super Rare":["#22d3ee",55,[330,415,495],"Super rare !",1],"Épique":["#a855f7",70,[220,330,440,554],"ÉPIQUE !",2],"Légendaire":["#fbbf24",95,[262,330,392,523],"LÉGENDAIRE !",2],Mythique:["#ff5fa2",140,[392,494,587,784,988],"MYTHIQUE !!!",3]};
 const note=(f,d)=>setTimeout(()=>{if(s.sons===false)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(audio.destination);o.start();o.stop(t+.5)}catch(e){}},d);
 let sachet="std";
@@ -1299,7 +1306,7 @@ function rendre(){
   if(vue==="packs")h+=ecranPacks();
   const album=vue==="cartes"&&!forge;document.body.classList.toggle("album",album);
   if(album)h+=albumEcran();
-  if(vue==="cartes"&&forge)h+=`<p class="compteur">${ids().length} cartes différentes sur ${L.length}</p><p class="compteur">${fmt(moi.p)} pièces</p><button class="go" data-a="vendre" ${gain()?"":"disabled"}>Vendre tous les doublons (+${fmt(gain())})</button><p><small>Tu gardes un exemplaire de chaque carte. Commune 5, peu commune 10, rare 25, super rare 50, épique 100, légendaire 300, mythique 1 500.</small></p><button data-a="forge" class="${forge?"on":""}">${forge?"↩️ Revenir à ma collection":"⚒️ Fabriquer une carte"}</button>${forge?"<p><small>Voici les cartes qui te manquent. Filtre-les, puis touche le prix sous la carte voulue.</small></p>":""}${filtres()}<div id="res">${resultats()}</div>`;
+  if(vue==="cartes"&&forge)h+=`<p class="compteur">${ids().length} cartes différentes sur ${L.length}</p><p class="compteur">${fmt(moi.p)} pièces</p><button class="go" data-a="vendre" ${gain()?"":"disabled"}>Vendre tous les doublons (+${fmt(gain())})</button><p><small>Tu gardes un exemplaire de chaque carte, et toutes celles de ton paquet. Commune 5, peu commune 10, rare 25, super rare 50, épique 100, légendaire 300, mythique 1 500.</small></p><button data-a="forge" class="${forge?"on":""}">${forge?"↩️ Revenir à ma collection":"⚒️ Fabriquer une carte"}</button>${forge?"<p><small>Voici les cartes qui te manquent. Filtre-les, puis touche le prix sous la carte voulue.</small></p>":""}${filtres()}<div id="res">${resultats()}</div>`;
   if(vue==="combat")h+=ids().length<3?"<p>Il te faut 3 cartes différentes. Ouvre des packs.</p>":`<p>Choisis 3 cartes dans l’ordre. Feu > Eau > Plante > Foudre > Ombre > Glace > Feu : +3.</p>
     <button class="go" data-a="solo" ${eq.length<3?"disabled":""}>Combat solo</button>
     <p>Duel avec un ami : créez chacun votre code, puis collez celui de l’autre avec la même équipe choisie.</p>
@@ -1322,7 +1329,7 @@ document.addEventListener("click",ev=>{
   if(d.a==="vider")s.paquet=[];
   if(d.v||d.add||d.ret||d.a==="vider")meta="";
   if(d.a==="meta")deckMeta();
-  if(d.a==="vendre"){const g=gain();moi.p+=g;ids().forEach(k=>moi.c[k]=1);pack=[];msg=`<p><b>Doublons vendus : +${g} pièces.</b></p>`}
+  if(d.a==="vendre"){const g=gain(),reste=gardes();moi.p+=g;ids().forEach(k=>moi.c[k]=Math.min(moi.c[k],reste(k)));pack=[];msg=`<p><b>Doublons vendus : +${g} pièces.</b></p>`}
   if(d.v){page=0;vue=d.v;msg="";code="";don="";eq=[]}
   if(d.k){const k=+d.k,i=eq.indexOf(k);msg="";code="";if(i>=0)eq.splice(i,1);else if(eq.length<3)eq.push(k)}
   if(d.type)type=d.type;
@@ -1446,9 +1453,9 @@ document.addEventListener("pointermove",ev=>{if(appui&&Math.hypot(ev.clientX-dep
 window.addEventListener("click",ev=>{if(avale){avale=false;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener("contextmenu",ev=>{const el=ev.target.closest(VISABLES);if(el){ev.preventDefault();apercu(el)}else if(ev.target.closest("#zoom"))ev.preventDefault()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")document.getElementById("zoom")?.remove()});
-// Élément de l'adversaire, ou -1 pour le plateau classique (Gardiens, combat guidé)
+// Élément de l'adversaire ou du Gardien, ou -1 pour le plateau classique (combat guidé)
 // En ligne : tiré parmi les 7 plateaux avec la graine du duel, donc identique sur les deux téléphones
-function themePlateau(){if(A.ligne)return (A.graine>>>0)%7-1;return A.guide!==undefined||!BOTS[A.perso]?-1:BOTS[A.perso][3]}
+function themePlateau(){if(A.ligne)return (A.graine>>>0)%7-1;if(A.decor!==undefined)return A.decor;return A.guide!==undefined||!BOTS[A.perso]?-1:BOTS[A.perso][3]}
 // Vie du plateau. --s recale les animations sur l'horloge : elles ne repartent pas de zéro à chaque coup
 function viePlateau(){
   const n=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join("");
@@ -1680,7 +1687,7 @@ function albumCase(k){
   return `<button class="alb" data-voir="${k}" style="--r:${COUL_R(k)};--e:${E[c.e][1]}" aria-label="${numero(k)}, ${c.n}, ${c.r}${a>1?`, ${a} exemplaires`:""}"><span class="alb-art">${art(k)}</span><span class="alb-el" aria-hidden="true">${ELEMENTS[c.e]}</span>${a>1?`<span class="alb-x">×${a}</span>`:""}<span class="alb-nom"><small>${numero(k)}</small>${c.n}</span></button>`;
 }
 function albumPages(nb){
-  return `<div class="alb-nav"><button data-alb="page:${page-1}" ${page?"":"disabled"} aria-label="Page précédente">◀</button><label>Page <select id="alb-page" aria-label="Aller à la page">${Array.from({length:nb},(_,i)=>`<option value="${i}" ${i===page?"selected":""}>${i+1} / ${nb}</option>`).join("")}</select></label><button data-alb="page:${page+1}" ${page<nb-1?"":"disabled"} aria-label="Page suivante">▶</button></div>`;
+  return `<div class="alb-nav"><button data-alb="page:${page-1}" ${page?"":"disabled"} aria-label="Page précédente">◀</button><button class="alb-choix" data-alb="sommaire" aria-label="Page ${page+1} sur ${nb}, ouvrir le sommaire">Page <b>${page+1}</b> / ${nb} ▾</button><button data-alb="page:${page+1}" ${page<nb-1?"":"disabled"} aria-label="Page suivante">▶</button></div>`;
 }
 function albumGrille(){
   const l=albumListe(),pp=albParPage(),nb=Math.max(1,Math.ceil(l.length/pp));page=Math.max(0,Math.min(page,nb-1));
@@ -1722,7 +1729,7 @@ function albumEcran(){
   <div class="filtres">${pucesEl(albEl,i=>`data-alb="el:${i}"`)}</div>
   <details id="alb-filtres" ${albOuvert?"open":""}><summary>🔎 Recherche et filtres${actifs?` (${actifs})`:""} ▾</summary>${filtres(true)}</details>
   <div id="res">${albumGrille()}</div>
-  <div class="alb-outils"><button class="go" data-a="vendre" ${gain()?"":"disabled"}>Vendre tous les doublons (+${fmt(gain())})</button><button data-a="forge">⚒️ Fabriquer une carte</button><p><small>La vente garde un exemplaire de chaque carte. Commune 5, peu commune 10, rare 25, super rare 50, épique 100, légendaire 300, mythique 1 500.</small></p></div>`;
+  <div class="alb-outils"><button class="go" data-a="vendre" ${gain()?"":"disabled"}>Vendre tous les doublons (+${fmt(gain())})</button><button data-a="forge">⚒️ Fabriquer une carte</button><p><small>La vente garde un exemplaire de chaque carte, et toutes celles de ton paquet. Commune 5, peu commune 10, rare 25, super rare 50, épique 100, légendaire 300, mythique 1 500.</small></p></div>`;
 }
 function voirCarte(k){
   if(document.getElementById("zoom"))return;
@@ -1750,12 +1757,22 @@ document.getElementById("vue").addEventListener("click",ev=>{
   const x=b.dataset.alb,i=x.indexOf(":"),v=x.slice(i+1);
   if(x.startsWith("page:"))return albumAller(+v);
   if(x==="paliers")return ouvrirPaliers();
+  if(x==="sommaire")return ouvrirSommaire();
   if(x==="effacer"){albEtat="";albEl=-1;fr=fc=q=""}
   if(x.startsWith("etat:"))albEtat=v;
   if(x.startsWith("el:"))albEl=+v;
   page=0;const y=scrollY;rendre();scrollTo(0,y);
 });
-document.getElementById("vue").addEventListener("change",ev=>{if(ev.target.id==="alb-page")albumAller(+ev.target.value)});
+// Sommaire : une case par page, remplie selon les cartes possédées
+function ouvrirSommaire(){
+  let f=document.getElementById("sommaire");
+  if(!f){f=document.createElement("dialog");f.id="sommaire";f.className="fenetre";f.setAttribute("aria-label","Sommaire du Grimoire");document.body.append(f);
+    f.addEventListener("click",ev=>{if(ev.target===f)return f.close();const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();f.close();if(b.dataset.pg!==undefined)albumAller(+b.dataset.pg)})}
+  const l=albumListe(),pp=albParPage(),nb=Math.ceil(l.length/pp);
+  f.innerHTML=`<h2>📖 Sommaire</h2><p>Touche une page. La jauge montre tes cartes.</p><div class="som-grille">${Array.from({length:nb},(_,i)=>{const c=l.slice(i*pp,i*pp+pp),a=c.filter(k=>moi.c[k]>0).length;
+    return `<button data-pg="${i}" class="${i===page?"ici":""} ${a===c.length?"plein":""}" ${i===page?'aria-current="page"':""} aria-label="Page ${i+1}, ${a} cartes sur ${c.length}"><b>${i+1}</b><i><u style="width:${a/c.length*100}%"></u></i><small>${a}/${c.length}</small></button>`}).join("")}</div><button class="go">Fermer</button>`;
+  f.showModal();const ici=f.querySelector(".ici"),g=f.querySelector(".som-grille");if(ici)g.scrollTop=ici.offsetTop-g.offsetTop-g.clientHeight/2+ici.offsetHeight/2;
+}
 document.addEventListener("toggle",ev=>{if(ev.target.id==="alb-filtres")albOuvert=ev.target.open},true);
 addEventListener("resize",()=>{if(document.body.classList.contains("album")&&albumEcran.pp!==albParPage()){albumEcran.pp=albParPage();document.getElementById("res").innerHTML=albumGrille()}});
 // Fabrication : obtenir une carte précise contre de l'or (environ 8 fois son prix de revente)
