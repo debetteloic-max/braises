@@ -962,6 +962,8 @@ body.leger .c.k.c.c.c>.art::before{display:none!important}@media(prefers-reduced
 .choix-av .galerie.galerie{color:#f2dca6!important;background:linear-gradient(#3a2e36,#171017);border:1px solid #c9982f;box-shadow:inset 0 1px #ffffff22,0 4px 10px #0009}
 .apercu-av .med{width:96px!important;height:96px!important;border:0!important;box-shadow:0 0 0 3px #e9b949,0 0 0 6px #1b1012,0 0 0 7px #c9982f,0 0 18px #ff8a1f88}.fiche .apercu-av{margin:8px 0 2px}
 body.leger :is(.blason-l::before,.blason-l .ecu){animation:none!important}@media(prefers-reduced-motion:reduce){.blason-l::before,.blason-l .ecu.ecu{animation:none!important}}
+/* application en plein écran : le décor passe derrière la caméra, sans bande vide */
+html.plein::before,html.plein::after{display:none}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil"><i class="i3 maison" aria-hidden="true"></i> Accueil</button><nav id="onglets"></nav>
@@ -3167,6 +3169,7 @@ setTimeout(()=>{if(lireSync())connecter().then(comparer).catch(e=>console.warn(e
 // Passer PUBS_EN_TEST à false seulement pour la version publiée sur le Play Store (jamais de clics sur ses propres vraies pubs)
 var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-9873463967836130/2821533907",PUBS_EN_TEST=true,pubEnCours=false,adsPretes=null;
 function dansAppli(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
+if(dansAppli())document.documentElement.classList.add("plein");
 function regieAds(){return dansAppli()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob||null}
 function boutiqueAppli(){
   const reste=5-pubs().n;

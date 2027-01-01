@@ -37,6 +37,39 @@ jobs:
           # le jeu se joue à la verticale
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#' android/app/src/main/AndroidManifest.xml
           grep -q 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          # plein écran : les barres d'Android se cachent, un glissement depuis le bord les fait revenir un instant
+          cat > android/app/src/main/java/com/braisesstudio/braises/MainActivity.java <<'JAVA'
+          package com.braisesstudio.braises;
+
+          import android.os.Bundle;
+          import androidx.activity.EdgeToEdge;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  EdgeToEdge.enable(this);
+                  pleinEcran();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean actif) {
+                  super.onWindowFocusChanged(actif);
+                  if (actif) pleinEcran();
+              }
+
+              private void pleinEcran() {
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+              }
+          }
+          JAVA
       - name: Mettre le logo
         run: |
           res=app/android/app/src/main/res
