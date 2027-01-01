@@ -663,7 +663,7 @@ function art(k){
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
 }
 const R={Commune:55,"Peu commune":24,Rare:11,"Super Rare":6,"Épique":2.7,"Légendaire":1.1,Mythique:.2};
-let s={j:[{p:500,c:{}},{p:500,c:{}}]};
+let s={j:[{p:1000,c:{}},{p:1000,c:{}}]};
 try{s=JSON.parse(localStorage.getItem("braises2"))||s}catch(e){}
 let page=0,vue="arene",pack=[],eq=[],msg="",code="",don="";
 const moi=s.j[0];s.vus=s.vus||[];
@@ -1135,7 +1135,7 @@ const pubs=()=>{const j=new Date().toLocaleDateString("fr-CA");if(!s.pubs||s.pub
 let avisB="",minuteur=0;
 function crediter(){pubs().n++;moi.p+=150;avisB="+150 pièces créditées."}
 function regarder(){
-  if(pubs().n>=3||minuteur)return;
+  if(pubs().n>=5||minuteur)return;
   if(s.vip){crediter();return}
   if(regieAds())return void pubReelle();
   const f=document.getElementById("pub"),c=f.querySelector("b");let t=5;c.textContent=t;f.showModal();
@@ -1143,12 +1143,12 @@ function regarder(){
 }
 function boutique(){
   if(dansAppli())return boutiqueAppli();
-  const reste=3-pubs().n,attente=(s.vipPack||0)+864e5-Date.now(),m=Math.ceil(attente/6e4);
+  const reste=5-pubs().n,attente=(s.vipPack||0)+864e5-Date.now(),m=Math.ceil(attente/6e4);
   return `<p class="bourse">${ICONES.pile} ${fmt(moi.p)}</p>${avisB?`<p role="status"><b>${avisB}</b></p>`:""}
   <div class="offre vip"><h2>${ICONES.couronne} Pass VIP</h2><ul><li>+100 % de pièces gagnées en Arène</li><li>1 Pack Standard offert chaque jour</li><li>Récompenses publicitaires sans attente</li></ul>
   ${s.vip?"<p>Abonnement actif</p>":'<button class="go" data-a="payer">S’abonner au Pass VIP - 4,99 €/mois</button>'}
   ${s.vip?`<button data-a="vippack" ${attente>0?"disabled":""}>Récupérer mon Pack VIP Quotidien</button>${attente>0?`<small>Disponible dans ${m/60|0} h ${m%60} min</small>`:""}`:""}</div>
-  <h2>Récompenses Gratuites</h2><div class="offre"><button class="go" data-a="pub" ${reste?"":"disabled"}>▶ Regarder une pub (+150 pièces)</button><small>${reste}/3 restantes aujourd’hui</small></div>
+  <h2>Récompenses Gratuites</h2><div class="offre"><button class="go" data-a="pub" ${reste?"":"disabled"}>▶ Regarder une pub (+150 pièces)</button><small>${reste}/5 restantes aujourd’hui</small></div>
   <h2>Packs de Pièces</h2>${OFFRES.map(([n,q,prix,i],x)=>`<div class="offre"><h3>${i} ${n} de ${fmt(q)} pièces</h3><button class="go" data-a="payer">Acheter - ${prix}</button></div>`).join("")}`;
 }
 const unique=(t,x)=>t.replace(/(id="|url\(#)([a-z]+\d+)/g,"$1$2"+x);
@@ -1947,8 +1947,8 @@ var PUB_TEST="ca-app-pub-3940256099942544/5224354917",PUB_BLOC="ca-app-pub-98734
 function dansAppli(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
 function regieAds(){return dansAppli()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob||null}
 function boutiqueAppli(){
-  const reste=3-pubs().n;
-  return `<p class="bourse">${ICONES.pile} ${fmt(moi.p)}</p>${avisB?`<p><b>${avisB}</b></p>`:""}<h2>Récompenses Gratuites</h2><div class="offre"><button class="go" data-a="pub" ${reste>0?"":"disabled"}>▶ Regarder une pub (+150 pièces)</button><small>${Math.max(0,reste)}/3 restantes aujourd’hui</small></div>`;
+  const reste=5-pubs().n;
+  return `<p class="bourse">${ICONES.pile} ${fmt(moi.p)}</p>${avisB?`<p><b>${avisB}</b></p>`:""}<h2>Récompenses Gratuites</h2><div class="offre"><button class="go" data-a="pub" ${reste>0?"":"disabled"}>▶ Regarder une pub (+150 pièces)</button><small>${Math.max(0,reste)}/5 restantes aujourd’hui</small></div>`;
 }
 function preparerAds(){
   adsPretes=adsPretes||(async()=>{
