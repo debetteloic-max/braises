@@ -289,6 +289,7 @@ body.vip h1::after{content:"VIP";display:inline-block;vertical-align:middle;marg
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k:not(.Mythique) .art{flex:none;height:var(--ih);min-height:0;aspect-ratio:auto}
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k .nom{flex:none;box-sizing:border-box;height:34px;display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:1.15;font-size:11.5px;padding:1px 4px}
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k.Mythique .nom{margin-top:calc(var(--ih) - 10px)}
+:is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k .nom.long{font-size:9.8px;line-height:1.1;padding:3px 9px 1px}
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k .gemme{flex:none}
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k .txt{flex:1 1 0;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;font-size:12px;line-height:1.18;padding:3px 4px;margin:2px 0 0}
 :is(#vue .grille,#vue .mk-duo,#fete .trio) .c.k .stats{flex:none;margin-top:auto;height:42px;box-sizing:border-box;padding-top:3px}
@@ -669,7 +670,7 @@ try{s=JSON.parse(localStorage.getItem("braises2"))||s}catch(e){}
 let page=0,vue="arene",pack=[],eq=[],msg="",code="",don="";
 const moi=s.j[0];s.vus=s.vus||[];
 const ids=()=>Object.keys(moi.c).map(Number).filter(k=>moi.c[k]>0);
-const carte=(k,info="",attr="",cls="")=>{const c=L[k],[at,pv]=stats(k),x=`<button class="c k ${c.r.replace(" ","-")} ${cls}" style="--e:${E[c.e][1]}" ${attr}><span class="art">${art(k)}</span><span class="cout">${Math.max(1,Math.min(8,Math.round(c.f*.65)))}</span><span class="nom">${c.n}</span><span class="gemme" title="${c.r}"></span><span class="txt">${texte(k)}</span><span class="stats"><b>⚔ ${at}</b><b>♥ ${pv}</b></span></button>`;return info?`<div class="case">${x}<small>${info}</small></div>`:x};
+const carte=(k,info="",attr="",cls="")=>{const c=L[k],[at,pv]=stats(k),x=`<button class="c k ${c.r.replace(" ","-")} ${cls}" style="--e:${E[c.e][1]}" ${attr}><span class="art">${art(k)}</span><span class="cout">${Math.max(1,Math.min(8,Math.round(c.f*.65)))}</span><span class="nom${c.n.length>20?" long":""}">${c.n}</span><span class="gemme" title="${c.r}"></span><span class="txt">${texte(k)}</span><span class="stats"><b>⚔ ${at}</b><b>♥ ${pv}</b></span></button>`;return info?`<div class="case">${x}<small>${info}</small></div>`:x};
 const grille=h=>`<div class="grille">${h}</div>`;
 function tirer(){
   let x=Math.random()*100,r="Commune";
