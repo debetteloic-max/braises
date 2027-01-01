@@ -683,6 +683,16 @@ body.duel{background:radial-gradient(ellipse at 50% 46%,#3a1712,#150d10 52%,#060
 @keyframes tombe-fin{to{translate:12px 106vh}}
 @media(max-height:620px){.fin .embleme{width:min(64vw,33vh)}.gains .objet{height:70px}.gains .objet .ico,.gains .objet .i3{height:70px;width:88px}.gains .objet .ecu{width:56px;height:63px}.fin section>span{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.fin,.fin *,.fin *::before{animation:none!important}.fin .onde,.fin .eclats,.fin .fumee,.gains .vol,.fin.perdu .embleme i:not(.brise){display:none}}
+/* retouches mobiles : packs, main, loupe */
+#fete .trio{padding-bottom:90px}
+.pill.neuve{background:linear-gradient(135deg,#fff1b8,#e9b949 45%,#a8701c);border:1px solid #fff0b8;color:#2b1606;font-weight:900;letter-spacing:.02em;text-shadow:0 1px #fff6;box-shadow:0 0 10px #ffb34799,inset 0 -2px 3px #7a4a1066}
+.duel .main{--cw:31%;gap:0;overflow:visible;justify-content:center}
+.duel .main .c.c{flex:0 0 var(--cw);width:var(--cw);min-width:0;transform-origin:50% 100%;transition:transform .16s ease-out}
+.duel .main .c.c+.c{margin-left:min(4px,calc((100% - var(--n)*var(--cw))/(var(--n) - 1)))}
+.duel .main .c.c:first-child{transform-origin:0 100%}.duel .main .c.c:last-child{transform-origin:100% 100%}
+.duel .main .c.c.levee{z-index:7;transform:translateY(-12px) scale(1.14);opacity:1;box-shadow:0 0 0 2px #ffd66b,0 0 18px #ffb347,0 10px 20px #000}
+@media(hover:hover) and (pointer:fine){.duel .main .c.c:hover{z-index:7;transform:translateY(-12px) scale(1.14);opacity:1}}
+.loupe{background:radial-gradient(circle at 50% 35%,#3a2e36,#120c10);border:1px solid #d9a441;box-shadow:0 1px 4px #000,inset 0 1px #ffffff22}.loupe svg{display:block;width:66%;height:66%}
 /* icônes en relief : <i class="i3 nom"> */
 .i3{display:inline-block;flex:none;width:1.5em;height:1.5em;background:center/contain no-repeat;vertical-align:-.38em;filter:drop-shadow(0 2px 2px #000a)}
 .i3.livre{background-image:var(--i-livre)}.i3.cartes{background-image:var(--i-cartes)}.i3.pack{background-image:var(--i-pack)}.i3.echange{background-image:var(--i-echange)}.i3.boussole{background-image:var(--i-boussole)}.i3.globe{background-image:var(--i-globe)}.i3.parchemin{background-image:var(--i-parchemin)}.i3.engrenage{background-image:var(--i-engrenage)}.i3.or3{background-image:var(--i-piece)}.i3.coffre{background-image:var(--i-coffre)}
@@ -801,7 +811,7 @@ body.album .offre{background:linear-gradient(#241a22,#100c12);border:1px solid #
 <dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><h2 id="rec-titre">Récompenses</h2><p>La première fois que tu atteins un palier :</p><p>🥈 Argent : 300 pièces<br>🥇 Or : 1 pack<br>💎 Diamant : 1 000 pièces<br>🔥 Maître des Braises : 1 carte Mythique</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="regles" aria-labelledby="regles-titre"><h2 id="regles-titre">Règles du jeu</h2><p>Fais tomber les 25 points de vie du héros adverse.</p><ol>
 <li><b>💧 Le mana</b>Tu commences avec 1 mana et tu en gagnes 1 de plus à chaque tour, jusqu’à 10. Il se recharge à chaque tour.</li>
-<li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
+<li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Si tu as plus de 3 cartes, le premier toucher la fait ressortir et le deuxième la pose. La loupe dorée affiche une carte en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b>⚔️ L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
 <li><b>⏱️ Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
 <li><b>♻️ Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte, ainsi que celles de ton paquet. Un pack coûte 100 pièces.</li>
@@ -1109,7 +1119,17 @@ function lancer(premier){
   setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;if(premier)ordi();else{A.adv="À toi de jouer";rendre()}},2700);
 }
 function eclat(i){const q=A.q[i];q.eclat=false;q.mana++;son(700)}
-const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte">🔍</span>';
+// Main serrée (plus de 3 cartes) : un toucher fait ressortir la carte, un second la joue. À la souris, le survol suffit.
+var mainSel=null;
+window.addEventListener("click",ev=>{
+  const c=ev.target.closest&&ev.target.closest(".duel .main .c"),avant=document.querySelector(".duel .main .levee");
+  if(ev.target.closest&&ev.target.closest(".loupe"))return;
+  if(avant&&avant!==c)avant.classList.remove("levee");
+  if(!c||c.parentElement.children.length<4||ev.pointerType==="mouse"||!ev.detail||A&&A.guide!==undefined||c.classList.contains("levee")){mainSel=null;return}
+  const n=+c.dataset.m;mainSel=c.dataset.m===undefined?null:{n,k:A.q[0].main[n]};c.classList.add("levee");
+  ev.stopPropagation();ev.preventDefault();clic();
+},true);
+const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#ffd66b22" stroke="#ffd66b" stroke-width="2.6"/><path d="M14.8 14.8L20.5 20.5" stroke="#d9a441" stroke-width="3.6" stroke-linecap="round"/><path d="M6.8 9.2A3.6 3.6 0 0 1 9.4 6.7" fill="none" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
 function banniere(){
   const gagne=A.fin.startsWith("Victoire"),nul=A.fin.startsWith("Égalité"),pieces=A.fin.match(/\+(\d+) pièces/),elo=A.fin.match(/· ([+-]?\d+) Elo \((\d+)\)\./),suite=elo?A.fin.slice(elo.index+elo[0].length).trim():"";
   if(!A.finA){A.finA=performance.now();sonsFin(gagne,nul);requestAnimationFrame(compteFin)}
@@ -1142,7 +1162,7 @@ function arene(){
   if(!A)return accueil();
   const [q,o]=A.q;
   return `<div class="haut-duel"><p class="bandeau" aria-live="polite">${A.adv||"Le duel commence"}</p><button id="quitter" data-a="quitter">${A.fin?"Menu":A.sur?"Confirmer l’abandon":"Abandonner"}</button></div>${heros(1)}<div class="plateau ${themePlateau()>=0?"th"+themePlateau():""}">${sanctuaire()}<div class="rang">${o.table.map((m,i)=>creature(m,`data-t="${i}"`)).join("")}${vides(o)}</div><div class="faille">${A.ligne&&!A.fin?`<span id="chrono-tour" class="${resteTour()<=10?"urgent":""}" aria-hidden="true">${resteTour()}</span>`:""}${A.fin||A.ligne&&A.tour?"":`<button class="fin-tour ${!q.table.some(m=>m.pret)&&!(q.table.length<4&&q.main.some(k=>cout(k)<=q.mana))?"conseil":""}" data-a="fin">Fin du<br>tour</button>`}</div><div class="rang">${q.table.map((m,i)=>creature(m,`data-s="${i}"`,true)).join("")}${vides(q)}</div></div>${heros(0)}
-  ${A.fin?banniere():`<div class="main">${q.eclat?`<button class="c eclat" data-a="eclat"><span class="cout">0</span><span class="flamme-e">✨</span><b>Éclat de Braise</b><span>+1 mana ce tour</span></button>`:""}${q.main.map((k,n)=>carte(k,"",`data-m="${n}"`,cout(k)>q.mana?"chere":"").replace(/<\/button>$/,LOUPE+"</button>")).join("")}</div><p><small>Touche une carte pour la poser. Touche ta créature verte, puis ta cible.</small></p>`}`;
+  ${A.fin?banniere():`<div class="main" style="--n:${q.main.length+(q.eclat?1:0)}">${q.eclat?`<button class="c eclat" data-a="eclat"><span class="cout">0</span><span class="flamme-e">✨</span><b>Éclat de Braise</b><span>+1 mana ce tour</span></button>`:""}${q.main.map((k,n)=>carte(k,"",`data-m="${n}"`,(cout(k)>q.mana?"chere ":"")+(mainSel&&mainSel.n===n&&mainSel.k===k?"levee":"")).replace(/<\/button>$/,LOUPE+"</button>")).join("")}</div><p><small>${q.main.length+(q.eclat?1:0)>3?"Touche une carte pour la voir, touche-la encore pour la poser.":"Touche une carte pour la poser."} Touche ta créature verte, puis ta cible.</small></p>`}`;
 }
 const pages=()=>{const n=Math.ceil(ids().length/20);return n>1?`<button data-p="-1" ${page?"":"disabled"}>Précédent</button> ${page+1} / ${n} <button data-p="1" ${page<n-1?"":"disabled"}>Suivant</button>`:""};
 const PRIX={Commune:5,"Peu commune":10,Rare:25,"Super Rare":50,"Épique":100,"Légendaire":300,Mythique:1500};
@@ -1161,7 +1181,7 @@ function ouverture(cartes){
     let etincelles="";
     for(let i=0;i<nb;i++){const a=Math.random()*6.28,r=80+Math.random()*300;etincelles+=`<i style="--x:${Math.cos(a)*r|0}px;--y:${Math.sin(a)*r|0}px;animation-delay:${Math.random()*(niv?.8:.1)}s${niv===3?`;background:hsl(${i*37},100%,65%)`:""}"></i>`}
     o.classList.add("ouvert");
-    o.innerHTML=`<div class="rayons"></div>${etincelles}<h2>${titre}</h2><div class="trio ${cartes.length>3?"beaucoup":""}">${cartes.map(([k,n],i)=>`<div class="flip"><div class="tourne" style="animation-delay:${.3+i*(cartes.length>3?.18:.8)}s"><div class="face">${carte(k,n?"Nouvelle !":'<span class="pill dbl">Doublon</span>')}</div><div class="verso" style="--v:${["#9ca3af","#22c55e","#2563eb","#22d3ee","#a855f7","#fbbf24","#ef4444"][P7.indexOf(L[k].r)]}"></div></div></div>`).join("")}</div><button class="go">Continuer</button>`;
+    o.innerHTML=`<div class="rayons"></div>${etincelles}<h2>${titre}</h2><div class="trio ${cartes.length>3?"beaucoup":""}">${cartes.map(([k,n],i)=>`<div class="flip"><div class="tourne" style="animation-delay:${.3+i*(cartes.length>3?.18:.8)}s"><div class="face">${carte(k,n?'<span class="pill neuve">✦ Nouvelle</span>':'<span class="pill dbl">Doublon</span>')}</div><div class="verso" style="--v:${["#9ca3af","#22c55e","#2563eb","#22d3ee","#a855f7","#fbbf24","#ef4444"][P7.indexOf(L[k].r)]}"></div></div></div>`).join("")}</div><button class="go">Continuer</button>`;
     if(P7.indexOf(top)>4)fanfare(top==="Mythique");else notes.forEach((f,i)=>note(f,i*130));
     cartes.forEach((_,i)=>setTimeout(()=>{if(o.isConnected)retournement()},300+i*(cartes.length>3?180:800)));
     cartes.forEach(([k],i)=>{const t=P7.indexOf(L[k].r);if(t<2)return;setTimeout(()=>{if(!o.isConnected)return;
@@ -1297,7 +1317,7 @@ function ecranPacks(){
   <div class="alb-tete garantie"><p><span>Légendaire garantie dans</span> <b>${reste}</b> <span>pack${reste>1?"s":""}</span></p><div class="alb-barre" role="progressbar" aria-label="Avancée vers la Légendaire garantie" aria-valuemin="0" aria-valuemax="30" aria-valuenow="${s.pity}"><i style="width:${s.pity?Math.max(4,s.pity/30*100):0}%"></i></div></div>
   <div class="alb-tete cadeau ${attente>0?"":"pret"}">${ICONES.coffre}<div><h3>Coffre quotidien</h3><small>${attente>0?`Prochain coffre dans ${min/60|0} h ${min%60} min`:"1 Pack Standard offert chaque jour"}</small></div><button class="go" data-a="quotidien" ${attente>0?"disabled":""}>${attente>0?"Reçu ✓":"Ouvrir"}</button></div>
   <button data-a="taux" class="discret">ⓘ Taux de tirage</button>
-  <div class="grille">${pack.map(([k,n])=>carte(k,n?"Nouvelle !":'<span class="pill dbl">Doublon</span>')).join("")}</div>`;
+  <div class="grille">${pack.map(([k,n])=>carte(k,n?'<span class="pill neuve">✦ Nouvelle</span>':'<span class="pill dbl">Doublon</span>')).join("")}</div>`;
 }
 const TAUX=`<b>Standard et Super, par carte :</b> commune 55 %, peu commune 24 %, rare 11 %, super rare 6 %, épique 2,7 %, légendaire 1,1 %, mythique 0,2 %. Le Super garantit au moins une Rare.<br><br><b>Coffre Royal :</b> une carte est une Épique garantie. Chacune des 4 autres a 2 % de chance d’être Légendaire et 0,3 % d’être Mythique ; sinon elle va de Commune à Épique, selon les proportions ci-dessus.<br><br>Sans Légendaire ni Mythique pendant 29 packs, le 30e donne une Légendaire.`;
 const LIGUES=[["Bronze",0,"🥉",100],["Argent",300,"🥈",300],["Or",600,"🥇",600],["Diamant",1000,"💎",1000],["Maître des Braises",1500,"🔥",2000]];
@@ -1548,7 +1568,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{if(["fr","fc","tri"].includes(ev.target.id)){const v=ev.target.value;if(ev.target.id==="fr")fr=v;else if(ev.target.id==="fc")fc=v;else tri=v;page=0;rendre()}
   if(ev.target.id==="don"){don=ev.target.value;code="";rendre()}});
 rendre();
-const T=[["Bienvenue dans Braises","Bats le héros adverse : fais tomber ses 25 points de vie à zéro."],["Le mana","La bulle orange sur une carte est son coût. Ton mana augmente d’un à chaque tour, jusqu’à 10."],["Pose une créature","Dans l’Arène, touche une carte de ta main. Puis touche « Fin du tour »."],["Attaque","Une créature qui brille en vert est prête. Touche-la, puis touche sa cible."],["Pouvoirs","Chaque carte a un pouvoir, écrit dessus, qui agit quand tu la poses. Avec Provocation, elle protège son héros."],["Ta collection","Gagne des pièces en combattant, puis ouvre des packs."]];
+const T=[["Bienvenue dans Braises","Bats le héros adverse : fais tomber ses 25 points de vie à zéro."],["Le mana","La bulle orange sur une carte est son coût. Ton mana augmente d’un à chaque tour, jusqu’à 10."],["Pose une créature","Dans l’Arène, touche une carte de ta main pour la poser. Avec plus de 3 cartes, touche-la deux fois : une pour la voir, une pour la poser. Puis touche « Fin du tour »."],["Attaque","Une créature qui brille en vert est prête. Touche-la, puis touche sa cible."],["Pouvoirs","Chaque carte a un pouvoir, écrit dessus, qui agit quand tu la poses. Avec Provocation, elle protège son héros."],["Ta collection","Gagne des pièces en combattant, puis ouvre des packs."]];
 let etape=0;
 const boite=document.getElementById("tuto"),[suite,passer]=boite.querySelectorAll("button");
 function montrer(){boite.hidden=false;boite.querySelector("h2").textContent=T[etape][0];boite.querySelector("p").textContent=T[etape][1];suite.textContent=etape<T.length-1?"Suivant":"Jouer"}
