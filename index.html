@@ -547,6 +547,7 @@ html::before{top:0;height:env(safe-area-inset-top,0px)}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 #fete,#tuto,#zoom,#pile-face,.fin{box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 .mk-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.mk-duo>div{flex:1;min-width:0;max-width:140px;text-align:center}.mk-duo>span{font-size:26px}#vue .mk-duo .c.k{zoom:.74}@media(min-width:390px){#vue .mk-duo .c.k{zoom:.82}}.mk-duo>div{display:flex;flex-direction:column;align-items:center}.mk-filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}.mk-filtres button{padding:6px 12px;font-size:.85rem}.mk-filtres button.on{outline:2px solid #ffd95a}.mk-pages{display:flex;align-items:center;justify-content:center;gap:16px}
+#chrono-tour{position:absolute;left:4px;top:50%;translate:0 -50%;z-index:3;min-width:38px;box-sizing:border-box;padding:5px 6px;border-radius:99px;text-align:center;font:900 1rem/1.1 system-ui;color:#F4EBD9;background:#1d1238;border:2px solid #e9b949;pointer-events:none}#chrono-tour.urgent{background:#dc2626;border-color:#fff}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
@@ -563,7 +564,7 @@ html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 <dialog id="enligne" class="fenetre" aria-label="Duel en ligne"><h2>🌐 En ligne</h2><div></div><p class="etat" role="status"></p><button data-l="fermer">Fermer</button></dialog>
 <dialog id="compte" class="fenetre" aria-label="Mon compte"><h2>☁️ Mon compte</h2><div></div><p class="etat" role="status"></p><button data-c="fermer">Fermer</button></dialog>
 <dialog id="taux" class="fenetre"><h2>Taux de tirage</h2><p></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
-<dialog id="choix-pseudo" class="fenetre" aria-labelledby="cp-titre"><h2 id="cp-titre">Choisis ton pseudo</h2><p>De 3 à 16 caractères.</p><input id="cp-champ" maxlength="16" aria-label="Pseudo" autocomplete="off" style="width:100%;padding:12px;font-size:1.1rem;text-align:center;border-radius:12px"><div class="choix-av"></div><p id="cp-erreur" role="alert"></p><button class="go" id="cp-ok" style="display:block;margin:0 auto">Commencer</button></dialog>
+<dialog id="choix-pseudo" class="fenetre" aria-labelledby="cp-titre"><h2 id="cp-titre">Choisis ton pseudo</h2><p>De 3 à 16 caractères.</p><input id="cp-champ" maxlength="16" aria-label="Pseudo" autocomplete="off" style="width:100%;margin:4px 0;padding:12px;font-size:1.1rem;text-align:center;border-radius:12px"><div class="choix-av"></div><p id="cp-erreur" role="alert"></p><button class="go" id="cp-ok" style="display:block;margin:0 auto">Commencer</button></dialog>
 <dialog id="paiement" class="fenetre" aria-labelledby="pai-titre" style="text-align:center"><h2 id="pai-titre">Paiement</h2><p>Paiement via Google Play Billing (bientôt disponible sur Android)</p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="pub" class="fenetre" aria-label="Publicité simulée" style="text-align:center"><h2>📺 Publicité (simulation)</h2><p>Ta récompense arrive dans</p><p><b style="font:900 3rem Cinzel,serif;color:#ffd66b">5</b></p></dialog>
 <dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><h2 id="rec-titre">Récompenses de Ligues</h2><p>La première fois que tu atteins un palier :</p><p>🥈 Argent : 300 pièces<br>🥇 Or : 1 pack<br>💎 Diamant : 1 000 pièces<br>🔥 Maître des Braises : 1 carte Mythique</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
@@ -571,6 +572,7 @@ html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 <li><b>💧 Le mana</b>Tu commences avec 1 mana et tu en gagnes 1 de plus à chaque tour, jusqu’à 10. Il se recharge à chaque tour.</li>
 <li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b>⚔️ L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
+<li><b>⏱️ Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
 <li><b>♻️ Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte. Un pack coûte 100 pièces.</li>
 </ol><button class="go" id="regles-fermer">J’ai compris</button></dialog><div id="tuto" role="dialog" aria-modal="true" hidden><div><h2></h2><p></p><button></button><button>Passer</button></div></div>
 </main><script>
@@ -667,6 +669,8 @@ function art(k){
 const R={Commune:55,"Peu commune":24,Rare:11,"Super Rare":6,"Épique":2.7,"Légendaire":1.1,Mythique:.2};
 let s={j:[{p:1000,c:{}},{p:1000,c:{}}]};
 try{s=JSON.parse(localStorage.getItem("braises2"))||s}catch(e){}
+// Partie telle qu'elle était à l'ouverture, avant que les quêtes du jour ne soient tirées au sort
+const texteDepart=(()=>{const c={...s};delete c.photo;return JSON.stringify(c)})();
 let page=0,vue="arene",pack=[],eq=[],msg="",code="",don="";
 const moi=s.j[0];s.vus=s.vus||[];
 const ids=()=>Object.keys(moi.c).map(Number).filter(k=>moi.c[k]>0);
@@ -751,12 +755,12 @@ function attaque(i,n,t){
 }
 function verifie(){
   if(A.fin)return;
-  if(A.ligne&&(A.q[0].pv<=0||A.q[1].pv<=0))A.fin=A.q[1].pv<=0?"Victoire !":"Défaite.";
+  if(A.ligne&&(A.q[0].pv<=0||A.q[1].pv<=0))A.fin=A.q[0].pv<=0&&A.q[1].pv<=0?"Égalité.":A.q[1].pv<=0?"Victoire !":"Défaite.";
   else if(A.guide!==undefined&&A.q[1].pv<=0){const g=s.guideFait?0:100;s.guideFait=true;moi.p+=g;A.fin=`Victoire ! +${g} pièces`}
   else if(A.chap!==undefined&&(A.q[0].pv<=0||A.q[1].pv<=0))finChapitre(A.q[1].pv<=0);
   else if(A.q[1].pv<=0){if(A.rapide)s.rapidV=(s.rapidV||0)+1;const g=(A.rapide?75:200)*(s.vip?2:1);A.fin=`Victoire ! +${g} pièces`;moi.p+=g}
   else if(A.q[0].pv<=0){const g=(A.rapide?20:75)*(s.vip?2:1);A.fin=`Défaite. +${g} pièces`;moi.p+=g}
-  if(A.fin){suivre("combat");if(A.q[1].pv<=0)suivre("victoire");A.fin+=classer(A.q[1].pv<=0)}
+  if(A.fin){suivre("combat");if(A.fin.startsWith("Victoire"))suivre("victoire");A.fin+=classer(A.q[1].pv<=0)}
 }
 let occupe=false,audio;
 function joue(f){if(s.sons===false)return;try{audio=audio||new AudioContext();if(audio.state==="suspended")audio.resume();f(audio,audio.currentTime)}catch(e){}}
@@ -857,7 +861,7 @@ const PORTRAIT=ennemi=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect width=
 const cristaux=q=>`<span class="mana" aria-label="Mana ${q.mana} sur ${q.max}">${Array.from({length:10},(_,i)=>`<i class="${i<q.mana?"plein":i<q.max?"vide_":""}"></i>`).join("")}<b>${q.mana}/${q.max}</b></span>`;
 function heros(i){
   const q=A.q[i],ennemi=i===1,cible=ennemi&&choix!==null?(permis(q,"h")?"cible":"bloque"):"";
-  return `<div class="zone-heros"><button class="heros ${cible}" ${ennemi?'data-t="h"':'id="moi"'} aria-label="${ennemi?A.nom:pseudo()}, ${q.pv} points de vie">${!ennemi?medaillon():BOTS[A.perso]?portraitBot(A.perso,"a"):PORTRAIT(true)}<span class="pv">${q.pv}</span>${degats(q)}</button><div class="infos-heros"><span class="nom-heros">${ennemi?A.nom:pseudo()}</span>${ennemi&&A.titre?`<small class="titre-bot">${A.titre}</small>`:""}${cristaux(q)}<small>Paquet ${q.deck.length} · Main ${q.main.length}</small></div></div>`;
+  return `<div class="zone-heros"><button class="heros ${cible}" ${ennemi?'data-t="h"':'id="moi"'} aria-label="${ennemi?A.nom:pseudo()}, ${Math.max(0,q.pv)} points de vie">${!ennemi?medaillon():BOTS[A.perso]?portraitBot(A.perso,"a"):PORTRAIT(true)}<span class="pv">${Math.max(0,q.pv)}</span>${degats(q)}</button><div class="infos-heros"><span class="nom-heros">${ennemi?A.nom:pseudo()}</span>${ennemi&&A.titre?`<small class="titre-bot">${A.titre}</small>`:""}${cristaux(q)}<small>Paquet ${q.deck.length} · Main ${q.main.length}</small></div></div>`;
 }
 const vides=q=>`<span class="vide"></span>`.repeat(Math.max(0,4-q.table.length));
 const PIECE=face=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#e9b949" stroke="#6b4108" stroke-width="2"/><circle cx="50" cy="50" r="40" fill="${face?"#b7791f":"#17101f"}" stroke="#fff1b0" stroke-width="1.5" stroke-dasharray="2 3"/>${face?'<path d="M50 14C54 28 70 32 66 48C64 57 58 62 50 62C41 62 34 56 35 46C36 40 42 38 44 30C48 37 46 43 50 44C55 39 47 27 50 14Z" fill="#ff5a1f" stroke="#fff1b0"/><text x="50" y="79" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="14" fill="#fff4c2">BRAISES</text>':'<g stroke="#ffd95a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M28 24L68 68M72 24L32 68"/><path d="M58 74L74 58M42 74L26 58" /><path d="M68 68L76 76M32 68L24 76"/></g>'}</svg>`;
@@ -871,14 +875,14 @@ function lancer(premier){
 function eclat(i){const q=A.q[i];q.eclat=false;q.mana++;son(700)}
 const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte">🔍</span>';
 function banniere(){
-  const gagne=A.fin.startsWith("Victoire"),pieces=A.fin.match(/\+(\d+) pièces/),elo=A.fin.match(/· ([+-]?\d+) Elo \((\d+)\)\./),suite=elo?A.fin.slice(elo.index+elo[0].length).trim():"";
+  const gagne=A.fin.startsWith("Victoire"),nul=A.fin.startsWith("Égalité"),pieces=A.fin.match(/\+(\d+) pièces/),elo=A.fin.match(/· ([+-]?\d+) Elo \((\d+)\)\./),suite=elo?A.fin.slice(elo.index+elo[0].length).trim():"";
   A.finA=A.finA||performance.now();
-  return `<div class="fin ${gagne?"gagne":""}" role="dialog" aria-label="${gagne?"Victoire":"Défaite"}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s">${gagne?Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join(""):""}<div><h2>${gagne?"VICTOIRE !":"DÉFAITE"}</h2>${A.ligne?`<p><small>${A.classe?"Duel classé":"Duel entre amis"}${A.raison?" · "+A.raison:""}</small></p>${A.bilan?`<p><b>${A.bilan}</b></p>`:""}`:A.guide!==undefined?"<p><small>Premier combat terminé : tu connais les bases !</small></p>":A.chap!==undefined?`<p><small>Aventure · Chapitre ${A.chap+1}</small></p>`:A.rapide?"<p><small>Mode Entraînement (Sans Elo)</small></p>":""}${(A.chap!==undefined||A.guide!==undefined||A.ligne)&&!(pieces&&+pieces[1])?"":`<p>🪙 <b>+${pieces?pieces[1]:0}</b> pièces</p>`}${elo?`<p>🏆 <b>${elo[1]}</b> Elo (total ${elo[2]})</p>`:""}${suite?`<p><small>${suite}</small></p>`:""}${A.ligne?'<span><button class="go" data-a="fin-ligne">Terminer</button></span>':A.guide!==undefined?'<span><button class="go" data-a="fin-guide">Terminer</button></span>':A.chap!==undefined?boutonsChapitre(gagne):'<span><button class="go" data-a="partie">Rejouer</button><button data-a="quitter">Retour au menu</button></span>'}</div></div>`;
+  return `<div class="fin ${gagne?"gagne":""}" role="dialog" aria-label="${gagne?"Victoire":nul?"Égalité":"Défaite"}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s">${gagne?Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join(""):""}<div><h2>${gagne?"VICTOIRE !":nul?"ÉGALITÉ":"DÉFAITE"}</h2>${A.ligne?`<p><small>${A.classe?"Duel classé":"Duel entre amis"}${A.raison?" · "+A.raison:""}</small></p>${A.bilan?`<p><b>${A.bilan}</b></p>`:""}`:A.guide!==undefined?"<p><small>Premier combat terminé : tu connais les bases !</small></p>":A.chap!==undefined?`<p><small>Aventure · Chapitre ${A.chap+1}</small></p>`:A.rapide?"<p><small>Mode Entraînement (Sans Elo)</small></p>":""}${(A.chap!==undefined||A.guide!==undefined||A.ligne)&&!(pieces&&+pieces[1])?"":`<p>🪙 <b>+${pieces?pieces[1]:0}</b> pièces</p>`}${elo?`<p>🏆 <b>${elo[1]}</b> Elo (total ${elo[2]})</p>`:""}${suite?`<p><small>${suite}</small></p>`:""}${A.ligne?'<span><button class="go" data-a="fin-ligne">Terminer</button></span>':A.guide!==undefined?'<span><button class="go" data-a="fin-guide">Terminer</button></span>':A.chap!==undefined?boutonsChapitre(gagne):'<span><button class="go" data-a="partie">Rejouer</button><button data-a="quitter">Retour au menu</button></span>'}</div></div>`;
 }
 function arene(){
   if(!A)return accueil();
   const [q,o]=A.q;
-  return `<button id="quitter" data-a="quitter">${A.fin?"Menu":A.sur?"Confirmer l’abandon":"Abandonner"}</button><p class="bandeau" aria-live="polite">${A.adv||"Le duel commence"}</p>${heros(1)}<div class="plateau">${sanctuaire()}<div class="rang">${o.table.map((m,i)=>creature(m,`data-t="${i}"`)).join("")}${vides(o)}</div><div class="faille">${A.fin||A.ligne&&A.tour?"":`<button class="fin-tour ${!q.table.some(m=>m.pret)&&!(q.table.length<4&&q.main.some(k=>cout(k)<=q.mana))?"conseil":""}" data-a="fin">Fin du<br>tour</button>`}</div><div class="rang">${q.table.map((m,i)=>creature(m,`data-s="${i}"`,true)).join("")}${vides(q)}</div></div>${heros(0)}
+  return `<button id="quitter" data-a="quitter">${A.fin?"Menu":A.sur?"Confirmer l’abandon":"Abandonner"}</button><p class="bandeau" aria-live="polite">${A.adv||"Le duel commence"}</p>${heros(1)}<div class="plateau">${sanctuaire()}<div class="rang">${o.table.map((m,i)=>creature(m,`data-t="${i}"`)).join("")}${vides(o)}</div><div class="faille">${A.ligne&&!A.fin?`<span id="chrono-tour" class="${resteTour()<=10?"urgent":""}" aria-hidden="true">${resteTour()}</span>`:""}${A.fin||A.ligne&&A.tour?"":`<button class="fin-tour ${!q.table.some(m=>m.pret)&&!(q.table.length<4&&q.main.some(k=>cout(k)<=q.mana))?"conseil":""}" data-a="fin">Fin du<br>tour</button>`}</div><div class="rang">${q.table.map((m,i)=>creature(m,`data-s="${i}"`,true)).join("")}${vides(q)}</div></div>${heros(0)}
   ${A.fin?banniere():`<div class="main">${q.eclat?`<button class="c eclat" data-a="eclat"><span class="cout">0</span><span class="flamme-e">✨</span><b>Éclat de Braise</b><span>+1 mana ce tour</span></button>`:""}${q.main.map((k,n)=>carte(k,"",`data-m="${n}"`,cout(k)>q.mana?"chere":"").replace(/<\/button>$/,LOUPE+"</button>")).join("")}</div><p><small>Touche une carte pour la poser. Touche ta créature verte, puis ta cible.</small></p>`}`;
 }
 const pages=()=>{const n=Math.ceil(ids().length/20);return n>1?`<button data-p="-1" ${page?"":"disabled"}>Précédent</button> ${page+1} / ${n} <button data-p="1" ${page<n-1?"":"disabled"}>Suivant</button>`:""};
@@ -1055,12 +1059,24 @@ function suivi(gagne){
   rg.last=[gagne?"V":"D",...rg.last].slice(0,5);
   rg.rivaux.forEach(r=>r[1]=Math.max(0,r[1]+Math.round(Math.random()*50-23)));
 }
-let ecran="";
+let ecran="",erreurPseudo="";
+async function changerPseudo(b){
+  const v=nettoyer(document.getElementById("pseudo").value);
+  if(v.length<3)erreurPseudo="Il faut au moins 3 caractères.";
+  else{
+    b.disabled=true;b.textContent="Vérification…";
+    const x=await verifierPseudo(v);
+    if(x==="pris")erreurPseudo="« "+v+" » est déjà pris. Essaie-en un autre.";
+    else{s.pseudo=v;pseudoPris=false;erreurPseudo="Pseudo enregistré."}
+  }
+  rendre();const c=document.getElementById("pseudo");if(c)c.value=v;
+}
+const PRIS="Ton pseudo est réservé par un autre compte. Si c’est le tien, connecte-toi avec Google. Sinon, choisis-en un autre.";
 const retour='<button data-e="">Retour</button>';
 function profil(){
   const n=rg.v+rg.d;
   const prog={"Novice":[1,1,""],"Combattant":[rg.v,10,"victoires"],"Invaincu":[rg.best,5,"victoires d’affilée"],"Pyromancien":[rg.feu,5,"victoires Feu"],"Vétéran":[n,50,"matchs"],"Maître des Braises":[rg.recu.includes(4)?4:rg.tier,4,"promotions"]};
-  return `<div class="fiche">${photoOk()||BOTS[s.avatar]?`<div class="apercu-av">${medaillon()}</div>`:""}${ecu(rg.tier)}<h2>${pseudo()}</h2><p class="titre">« ${rg.titre} »</p><p>Ligue ${LIGUES[rg.tier][0]}</p><input id="pseudo" maxlength="16" placeholder="Choisis ton pseudo" aria-label="Pseudo" value="${s.pseudo||""}" autocomplete="off"><button class="go" data-a="pseudo">Enregistrer</button></div>
+  return `<div class="fiche">${photoOk()||BOTS[s.avatar]?`<div class="apercu-av">${medaillon()}</div>`:""}${ecu(rg.tier)}<h2>${pseudo()}</h2><p class="titre">« ${rg.titre} »</p><p>Ligue ${LIGUES[rg.tier][0]}</p><input id="pseudo" maxlength="16" placeholder="Choisis ton pseudo" aria-label="Pseudo" value="${s.pseudo||""}" autocomplete="off"><button class="go" data-a="pseudo">Enregistrer</button>${erreurPseudo||pseudoPris?`<p role="alert">${erreurPseudo||PRIS}</p>`:""}</div>
   <div class="offre choix-av">${choixAvatar()}</div>
   <div class="stats4">${[[(n?Math.round(rg.v/n*100):0)+" %","Victoires"],[rg.record,"Record Elo"],[rg.best,"Plus longue série"],[n,"Matchs joués"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>
   <p><small>${rg.v} victoires, ${rg.d} défaites</small></p>
@@ -1104,7 +1120,7 @@ function ecu(t){
   return `<svg class="ecu" viewBox="0 0 100 112" role="img" aria-label="Emblème ${LIGUES[t][0]}" style="filter:drop-shadow(0 0 12px ${c}99)"><defs><linearGradient id="ec${t}" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${f}"/></linearGradient></defs><path d="M50 3L93 17V55C93 82 73 100 50 109C27 100 7 82 7 55V17Z" fill="url(#ec${t})" stroke="#2b1606" stroke-width="3"/><path d="M50 12L84 23V55C84 77 69 91 50 99C31 91 16 77 16 55V23Z" fill="#1a0b30" stroke="${c}" stroke-width="2"/><path d="M50 24L70 50L50 86L30 50Z" fill="url(#ec${t})"/><path d="M50 24L58 50L50 86L42 50Z" fill="#fff" opacity=".45"/><path d="M30 50H70M50 24L42 50L50 86L58 50Z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>${t>3?'<path d="M32 26L30 12L41 19L50 7L59 19L70 12L68 26Z" fill="#ffd93d" stroke="#2b1606" stroke-width="2"/>':""}</svg>`;
 }
 const badge=e=>{let t=0;LIGUES.forEach((l,i)=>{if(e>=l[1])t=i});return `<em style="background:linear-gradient(135deg,${TEINTES[t][0]},${TEINTES[t][1]})">${LIGUES[t][0].split(" ")[0]}</em>`};
-const DIFFS={facile:["Facile",0,"Le bot joue une carte par tour et fonce sur ton héros."],normal:["Normal",2,"Le bot joue bien, avec des cartes jusqu’à Rare."],difficile:["Difficile",4,"IA complète avec ses cartes les plus puissantes."]};
+const DIFFS={facile:["Facile",0,"Le bot joue une carte par tour et fonce sur ton héros."],normal:["Normal",2,"Le bot joue bien, avec des cartes jusqu’à Épique."],difficile:["Difficile",4,"IA complète avec ses cartes les plus puissantes."]};
 const modes=()=>`<div class="modes" role="group" aria-label="Mode de jeu">${[["classe","⚔️ Classé (Ranked)"],["rapide","🛡️ Partie Rapide (Entraînement)"]].map(([v,t])=>`<button data-mode="${v}" class="${(s.mode||"classe")===v?"on":""}" aria-pressed="${(s.mode||"classe")===v}">${t}</button>`).join("")}</div>`;
 function entrainement(){
   const d=s.diff||"normal",n=Math.min(20,valide().length);
@@ -1160,7 +1176,7 @@ const portraitBot=(i,x)=>`<span class="med" style="--e:${E[BOTS[i][3]][1]}">${un
 const photoOk=()=>typeof s.photo==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s.photo);
 const medaillon=()=>photoOk()?`<span class="med"><img src="${s.photo}" alt="Ton avatar"></span>`:BOTS[s.avatar]?portraitBot(s.avatar,"j"):PORTRAIT(false);
 const choixAvatar=()=>`<p>Choisis ton avatar</p><div class="avatars">${BOTS.map((b,i)=>`<button data-av="${i}" class="${!photoOk()&&s.avatar===i?"actif":""}" aria-label="${b[0]}, ${b[1]}" aria-pressed="${!photoOk()&&s.avatar===i}">${portraitBot(i,"c")}<small>${b[0]}</small></button>`).join("")}</div><label class="galerie">🖼️ Choisir dans ma galerie<input type="file" accept="image/*" class="fichier"></label>${photoOk()?`<div class="apercu-av">${medaillon()}<small>Ta photo</small></div>`:""}<p class="erreur-av" role="alert"></p>`;
-function majAvatar(){rendre();const d=document.querySelector("#choix-pseudo .choix-av");if(d)d.innerHTML=choixAvatar()}
+function majAvatar(){const tape=document.getElementById("pseudo")?.value;rendre();const champ=document.getElementById("pseudo");if(champ&&tape!==undefined)champ.value=tape;const d=document.querySelector("#choix-pseudo .choix-av");if(d)d.innerHTML=choixAvatar()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-av]");if(!b)return;s.avatar=+b.dataset.av;delete s.photo;majAvatar()});
 document.addEventListener("change",ev=>{
   const c=ev.target;if(!c.classList.contains("fichier")||!c.files[0])return;
@@ -1179,7 +1195,7 @@ function payerLigne(){
   if(!s.gainsLigne||s.gainsLigne.jour!==j)s.gainsLigne={jour:j,n:0};
   if((!gagne&&A.raison)||Math.max(A.q[0].max,A.q[1].max)<5||s.gainsLigne.n>=10)return;
   const g=(A.classe?(gagne?200:75):(gagne?75:20))*(s.vip?2:1);
-  s.gainsLigne.n++;moi.p+=g;A.fin=A.fin.replace(/^(Victoire !|Défaite\.)/,`$1 +${g} pièces`);garder();
+  s.gainsLigne.n++;moi.p+=g;A.fin=A.fin.replace(/^(Victoire !|Égalité\.|Défaite\.)/,`$1 +${g} pièces`);garder();
 }
 function rendre(){
   payerLigne();
@@ -1229,9 +1245,9 @@ document.addEventListener("click",ev=>{
   
   if(d.f){if(d.f==="fr")fr=d.val;else if(d.f==="fc")fc=d.val;else tri=d.val;page=0}
   if(d.don){don=d.don;code=""}
-  if(d.e!==undefined){ecran=d.e;scrollTo(0,0)}
+  if(d.e!==undefined){erreurPseudo="";ecran=d.e;scrollTo(0,0)}
   if(d.titre)rg.titre=d.titre;
-  if(d.a==="pseudo"){const v=nettoyer(document.getElementById("pseudo").value);if(v.length>=3)s.pseudo=v}
+  if(d.a==="pseudo")return void changerPseudo(b)
   if(d.v)ecran="";
   if(d.mode)s.mode=d.mode;
   if(d.diff)s.diff=d.diff;
@@ -1252,7 +1268,7 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{if(["fr","fc","tri"].includes(ev.target.id)){const v=ev.target.value;if(ev.target.id==="fr")fr=v;else if(ev.target.id==="fc")fc=v;else tri=v;page=0;rendre()}
   if(ev.target.id==="don"){don=ev.target.value;code="";rendre()}});
 rendre();
-const T=[["Bienvenue dans Braises","Bats le héros adverse : fais tomber ses 25 points de vie à zéro."],["Le mana","La bulle bleue sur une carte est son coût. Ton mana augmente d’un à chaque tour, jusqu’à 10."],["Pose une créature","Dans l’Arène, touche une carte de ta main. Puis touche « Finir le tour »."],["Attaque","Une créature qui brille en vert est prête. Touche-la, puis touche sa cible."],["Pouvoirs","Chaque carte a un pouvoir, écrit dessus, qui agit quand tu la poses. Avec Provocation, elle protège son héros."],["Ta collection","Gagne des pièces en combattant, puis ouvre des packs."]];
+const T=[["Bienvenue dans Braises","Bats le héros adverse : fais tomber ses 25 points de vie à zéro."],["Le mana","La bulle orange sur une carte est son coût. Ton mana augmente d’un à chaque tour, jusqu’à 10."],["Pose une créature","Dans l’Arène, touche une carte de ta main. Puis touche « Fin du tour »."],["Attaque","Une créature qui brille en vert est prête. Touche-la, puis touche sa cible."],["Pouvoirs","Chaque carte a un pouvoir, écrit dessus, qui agit quand tu la poses. Avec Provocation, elle protège son héros."],["Ta collection","Gagne des pièces en combattant, puis ouvre des packs."]];
 let etape=0;
 const boite=document.getElementById("tuto"),[suite,passer]=boite.querySelectorAll("button");
 function montrer(){boite.hidden=false;boite.querySelector("h2").textContent=T[etape][0];boite.querySelector("p").textContent=T[etape][1];suite.textContent=etape<T.length-1?"Suivant":"Jouer"}
@@ -1293,7 +1309,14 @@ function intro(fin){
   jouer();
 }
 function demanderPseudo(){if(!s.intro){intro(demanderPseudo);return}const f=document.getElementById("choix-pseudo");if(!s.pseudo&&!f.open){f.querySelector(".choix-av").innerHTML=choixAvatar();f.showModal()}}
-document.getElementById("cp-ok").addEventListener("click",()=>{const v=nettoyer(document.getElementById("cp-champ").value);if(v.length<3){document.getElementById("cp-erreur").textContent="Il faut au moins 3 caractères.";return}s.pseudo=v;document.getElementById("choix-pseudo").close();rendre();if(!s.guideFait&&!s.guideVu)lancerGuide()});
+document.getElementById("cp-ok").addEventListener("click",async()=>{
+  const b=document.getElementById("cp-ok"),dire=x=>document.getElementById("cp-erreur").textContent=x,v=nettoyer(document.getElementById("cp-champ").value);
+  if(v.length<3)return dire("Il faut au moins 3 caractères.");
+  b.disabled=true;dire("Vérification du pseudo…");
+  const x=await verifierPseudo(v);b.disabled=false;
+  if(x==="pris")return dire("Ce pseudo est déjà pris. Essaie-en un autre.");
+  dire("");pseudoPris=false;s.pseudo=v;document.getElementById("choix-pseudo").close();rendre();if(!s.guideFait&&!s.guideVu)lancerGuide();
+});
 document.getElementById("choix-pseudo").addEventListener("cancel",ev=>ev.preventDefault());
 document.getElementById("choix-pseudo").addEventListener("close",demanderPseudo);
 const caseSons=document.getElementById("sons");caseSons.checked=s.sons!==false;
@@ -1363,7 +1386,7 @@ const montrerAccueil=oui=>{document.body.classList.toggle("home",oui);if(oui){ma
 document.getElementById("ecran-accueil").addEventListener("click",ev=>{
   if(ev.target.closest("#reg-a")){document.getElementById("reglages").showModal();return}
   const b=ev.target.closest("[data-aller]");if(!b)return;const v=b.dataset.aller;
-  page=0;pack=[];ecran="";
+  page=0;pack=[];ecran="";erreurPseudo="";
   if(v==="classe"||v==="rapide"){vue="arene";s.mode=v}else if(v==="profil"){vue="arene";s.mode="classe";ecran="profil"}else vue=v;
   montrerAccueil(false);rendre();
 });
@@ -1477,7 +1500,7 @@ function dessinerAventure(n){
     boite.innerHTML=`<h2>🗺️ Aventure</h2><p>${fait} / 12 chapitres terminés</p>`+chapitres().map((c,i)=>`<button class="chapitre" data-chap="${i}" ${i>fait?"disabled":""}>${portraitBot(c.bot,"h")}<span>${i+1}. ${c.titre}<small>${i>fait?"Verrouillé":BOTS[c.bot][0]+" · "+DIFFS[c.diff][0]}</small></span><span>${i<fait?"✅":i>fait?"🔒":"⚔️"}</span></button>`).join("")+'<button class="go" data-fermer>Fermer</button>';
   }else{
     const c=chapitres()[n];
-    boite.innerHTML=`<h2>Chapitre ${n+1} : ${c.titre}</h2><div class="portrait">${portraitBot(c.bot,"g")}</div><p><b>${BOTS[c.bot][0]}</b>, ${BOTS[c.bot][1]}<br><small>${c.pv} points de vie · ${DIFFS[c.diff][0]}</small></p><p class="recit">${c.texte}</p><p class="prix">${n<fait?"Déjà terminé · rejouer : 🪙 20":prixChapitre(c.prix)}</p><button class="go" data-combat="${n}">Combattre</button><button data-liste>Retour</button>`;
+    boite.innerHTML=`<h2>Chapitre ${n+1} : ${c.titre}</h2><div class="portrait">${portraitBot(c.bot,"g")}</div><p><b>${BOTS[c.bot][0]}</b>, ${BOTS[c.bot][1]}<br><small>${c.pv} points de vie · ${DIFFS[c.diff][0]}</small></p><p class="recit">${c.texte}</p><p class="prix">${n<fait?"Déjà terminé · rejouer : 🪙 60":prixChapitre(c.prix)}</p><button class="go" data-combat="${n}">Combattre</button><button data-liste>Retour</button>`;
   }
 }
 function ouvrirAventure(n){
@@ -1606,6 +1629,7 @@ function connecter(){
     const auth=firebase.auth();
     await delai(new Promise(ok=>{let fini;fini=auth.onAuthStateChanged(()=>setTimeout(()=>{if(fini){fini();fini=null;ok()}},0))}));
     const u=auth.currentUser||(await delai(auth.signInAnonymously())).user;
+    setTimeout(()=>tenirPseudo(u.uid),1500);
     return{uid:u.uid,base:firebase.database()};
   })().catch(e=>{serveur=null;throw e});
   return serveur;
@@ -1616,9 +1640,41 @@ function expliquer(e){
   if(t.includes("permission"))return "La base refuse l’accès : les règles Firebase sont à configurer.";
   return "Connexion au serveur impossible. Vérifie ta connexion. Ce mode ne marche que sur la version hébergée du jeu.";
 }
+// Pseudo unique : pseudos/{cle} = {u: joueur, t: dernière utilisation}. Une réservation inutilisée 90 jours redevient libre.
+// Renvoie "ok", "pris", ou "inconnu" (hors connexion, ou règles Firebase pas encore ajoutées : on ne bloque pas le joueur)
+const PSEUDO_LIBRE=90*864e5;
+var pseudoPris=false,pseudoVu="";
+const clePseudo=p=>[...simple(p).replace(/\s+/g,"")].map(c=>/[a-z0-9]/.test(c)?c:"_"+c.codePointAt(0).toString(16)+"_").join("");
+const cleGardee=()=>{try{return localStorage.getItem("braises_pseudo")||""}catch(e){return""}};
+const garderCle=c=>{try{c?localStorage.setItem("braises_pseudo",c):localStorage.removeItem("braises_pseudo")}catch(e){}};
+async function reserverPseudo(p){
+  const {uid,base}=await connecter(),cle=clePseudo(p),ref=base.ref("pseudos/"+cle);
+  const v=(await delai(ref.get())).val();
+  if(v&&v.u!==uid&&await heureServeur(base)-v.t<PSEUDO_LIBRE)return"pris";
+  try{await delai(ref.set({u:uid,t:firebase.database.ServerValue.TIMESTAMP}))}
+  catch(e){if(String(e&&(e.code||e.message)).toLowerCase().includes("permission"))return"pris";throw e}
+  const avant=cleGardee();garderCle(cle);
+  if(avant&&avant!==cle)base.ref("pseudos/"+avant).remove().catch(()=>{});
+  return"ok";
+}
+function verifierPseudo(p){
+  if(navigator.onLine===false)return Promise.resolve("inconnu");
+  return delai(reserverPseudo(p),8000).catch(e=>{console.warn(e);return"inconnu"});
+}
+// Rend le pseudo quand le joueur change de compte ou supprime le sien
+async function libererPseudo(base){
+  const c=cleGardee();garderCle("");pseudoVu="";
+  if(c)await delai(base.ref("pseudos/"+c).remove()).catch(e=>console.warn(e));
+}
+// Après une connexion : garde le pseudo actuel au nom du joueur
+function tenirPseudo(uid){
+  if(!s.pseudo||window.gel||pseudoVu===uid+s.pseudo)return;
+  const p=s.pseudo;pseudoVu=uid+p;
+  reserverPseudo(p).then(x=>{if(s.pseudo===p)pseudoPris=x==="pris"}).catch(e=>{pseudoVu="";console.warn(e)});
+}
 const boiteL=()=>document.getElementById("enligne");
 const etatL=t=>boiteL().querySelector(".etat").textContent=t;
-const menuL=()=>{const e=s.eloL;boiteL().querySelector("div").innerHTML=`<p class="elo">${e?`Ton Elo en ligne : <b>${e.elo|0}</b><br><small>${e.v|0} victoire(s) · ${e.d|0} défaite(s)</small>`:"Elo de départ : <b>1000</b>"}</p><button class="go" data-l="chercher">⚔️ Trouver un adversaire (classé)</button><button data-l="classement">🏆 Classement</button><hr><p>Ou joue avec un ami (sans Elo) :</p><button data-l="creer">Créer une partie</button><input id="code-l" maxlength="5" placeholder="CODE" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button data-l="rejoindre">Rejoindre</button><p><small>Ton pseudo et ton avatar de personnage sont visibles par les autres joueurs.</small></p>`;etatL("")};
+const menuL=()=>{const e=s.eloL;boiteL().querySelector("div").innerHTML=`${pseudoPris?`<p role="alert">${PRIS}</p>`:""}<p class="elo">${e?`Ton Elo en ligne : <b>${e.elo|0}</b><br><small>${e.v|0} victoire(s) · ${e.d|0} défaite(s)</small>`:"Elo de départ : <b>1000</b>"}</p><button class="go" data-l="chercher">⚔️ Trouver un adversaire (classé)</button><button data-l="classement">🏆 Classement</button><hr><p>Ou joue avec un ami (sans Elo) :</p><button data-l="creer">Créer une partie</button><input id="code-l" maxlength="5" placeholder="CODE" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button data-l="rejoindre">Rejoindre</button><p><small>Ton pseudo et ton avatar de personnage sont visibles par les autres joueurs.</small></p>`;etatL("")};
 function monProfil(uid){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
@@ -1666,14 +1722,40 @@ function demarrerDuel(d){
   S.chaine=Promise.resolve();
   S.ref.child("coups").on("child_added",v=>{const c=v.val();if(salon===S&&A===partie_&&c&&c.r!==S.role)enfiler(1,c)});
   const presence=S.base.ref(".info/connected");
-  S.presence=presence;
-  presence.on("value",v=>{if(!v.val()||salon!==S)return;const moi2=S.ref.child("parti/"+S.role);moi2.onDisconnect().set(true);moi2.set(false)});
+  S.presence=presence;lancerChrono(S,partie_);
+  presence.on("value",v=>{S.enLigne=!!v.val();if(!v.val()||salon!==S)return;const moi2=S.ref.child("parti/"+S.role);moi2.onDisconnect().set(true);moi2.set(false)});
   S.ref.child("parti/"+autre).on("value",v=>{
     clearTimeout(S.absent);if(salon!==S||A!==partie_||A.fin||!v.val())return;
     A.adv=`${A.nom} a perdu la connexion…`;rendre();
     S.absent=setTimeout(()=>{if(salon===S&&A===partie_&&!A.fin){S.ref.child("forfait").set(autre);A.fin="Victoire !";A.raison="adversaire déconnecté";rendre()}},45000);
   });
-  S.ref.child("forfait").on("value",v=>{if(salon===S&&A===partie_&&!A.fin&&v.val()===S.role){A.fin="Défaite.";A.raison="tu as été déconnecté trop longtemps";rendre()}});
+  S.ref.child("forfait").on("value",v=>{if(salon===S&&A===partie_&&!A.fin&&v.val()===S.role){A.fin="Défaite.";A.raison="tu es resté trop longtemps sans jouer ou sans connexion";rendre()}});
+}
+// Chrono des duels en ligne : au bout de TOUR_MAX secondes, le tour se termine tout seul.
+// Si le téléphone adverse ne répond plus du tout, il perd après TOUR_MAX + TOUR_MARGE secondes.
+const TOUR_MAX=60,TOUR_MARGE=20;
+function resteTour(){return Math.max(0,Math.ceil(TOUR_MAX-(A.ecoule||0)))}
+function dessinerChrono(){
+  const e=document.getElementById("chrono-tour");if(!e)return;
+  const n=resteTour();e.textContent=n;e.classList.toggle("urgent",n<=10);
+}
+function lancerChrono(S,partie_){
+  let avant=Date.now(),tour=-1;
+  S.chrono=setInterval(()=>{
+    if(salon!==S||A!==partie_||A.fin)return clearInterval(S.chrono);
+    const t=Date.now(),passe=(t-avant)/1000;avant=t;
+    if(tour!==(A.tours||0)){tour=A.tours||0;A.ecoule=0;dessinerChrono();return}
+    // Pour l'adversaire : ni coupure de réseau ni téléphone en veille ne doivent compter contre lui
+    if(A.tour===0)A.ecoule+=passe;else if(S.enLigne)A.ecoule+=Math.min(passe,1.5);
+    dessinerChrono();
+    if(A.tour===0){
+      if(resteTour()===10&&!S.bip){S.bip=true;son(880)}
+      if(resteTour()>10)S.bip=false;
+      if(A.ecoule>=TOUR_MAX&&!occupe){choix=null;occupe=true;jouerCoup({t:"f"})}
+    }else if(A.ecoule>=TOUR_MAX+TOUR_MARGE&&!occupe){
+      S.ref.child("forfait").set(S.role==="h"?"g":"h");A.fin="Victoire !";A.raison="ton adversaire ne joue plus";rendre();
+    }
+  },1000);
 }
 function enfiler(i,c){const S=salon,partie_=A;S.chaine=S.chaine.then(async()=>{if(salon===S&&A===partie_&&!A.fin)await appliquer(i,c)}).catch(e=>console.error(e))}
 function avecHasard(n,f){
@@ -1686,7 +1768,7 @@ async function appliquer(i,c){
   if(c.t==="m"){const k=A.q[i].main[c.n];if(k!==undefined&&agir(()=>avecHasard(n,()=>jouer(i,c.n)),i?`${A.nom} joue ${L[k].n} (${resume(k)})`:`Tu joues ${L[k].n}`))son(400)}
   if(c.t==="a")await frappe(i,c.n,c.c);
   if(c.t==="e"&&A.q[i].eclat){eclat(i);if(i)A.adv=`${A.nom} utilise Éclat de Braise`}
-  if(c.t==="f"){A.tour=1-i;choix=null;debut(A.tour);verifie();A.adv=A.tour?`Tour de ${A.nom}`:"À toi de jouer"}
+  if(c.t==="f"){A.tour=1-i;A.tours=(A.tours||0)+1;A.ecoule=0;choix=null;debut(A.tour);verifie();A.adv=A.tour?`Tour de ${A.nom}`:"À toi de jouer"}
   if(c.t==="q"){A.fin=i?"Victoire !":"Défaite.";A.raison=i?"ton adversaire a abandonné":""}
   if(A!==partie_)return;
   occupe=false;rendre();
@@ -1698,7 +1780,7 @@ function jouerCoup(c){
 function quitterDuel(){
   const S=salon;salon=null;recherche++;
   if(S&&S.attente)libererFile(S);
-  if(S){clearTimeout(S.absent);["coups","g","go","forfait","parti/h","parti/g"].forEach(c=>S.ref.child(c).off());S.ref.off();if(S.presence)S.presence.off();
+  if(S){clearTimeout(S.absent);clearInterval(S.chrono);["coups","g","go","forfait","parti/h","parti/g"].forEach(c=>S.ref.child(c).off());S.ref.off();if(S.presence)S.presence.off();
     S.ref.child("parti/"+S.role).onDisconnect().cancel();setTimeout(()=>S.ref.remove().catch(()=>{}),S.lance?20000:0)}
   if(A&&A.ligne){A=null;choix=null;occupe=false;rendre();montrerAccueil(true)}
 }
@@ -1845,6 +1927,7 @@ async function envoyer(force){
   }catch(err){envoi=false;console.warn(err)}
 }
 // Compare ce téléphone avec la sauvegarde en ligne, et demande en cas de doute
+function sansQuetes(t){const c=JSON.parse(t);delete c.quetes;return JSON.stringify(c)}
 async function comparer(){
   const u=compteGoogle();if(!u)return;
   const {base}=await connecter(),cloud=(await delai(base.ref("sauvegardes/"+u.uid).get())).val(),y=lireSync();
@@ -1852,7 +1935,7 @@ async function comparer(){
   if(!cloud){ecrireSync({uid:u.uid,rev:0,h:""});return envoyer(true)}
   if(cloud.d===texte){ecrireSync({uid:u.uid,rev:cloud.rev,h:e});return}
   if(connu&&cloud.rev<=y.rev)return envoyer();
-  if(connu&&y.h===e)return chargerSauvegarde(cloud);
+  if(connu&&(y.h===e||y.h===empreinte(texteDepart)&&sansQuetes(texte)===sansQuetes(texteDepart)))return chargerSauvegarde(cloud);
   choixEnAttente=cloud;
   if(!boiteC().open)boiteC().showModal();
   menuC();
@@ -1909,6 +1992,7 @@ function supprimerCompte(){
     if(!u.isAnonymous)await mkVider(base,uid).catch(e=>console.warn(e));
     await delai(base.ref("sauvegardes/"+uid).remove());
     await delai(base.ref("joueurs/"+uid).remove());
+    await libererPseudo(base);pseudoVu=uid+s.pseudo;
     await base.ref("attente").transaction(v=>v&&v.uid===uid?null:v).catch(()=>{});
     await u.delete().catch(e=>{if(u.isAnonymous)return auth.signOut();throw e});
     ecrireSync(null);serveur=null;delete s.eloL;
@@ -1920,7 +2004,7 @@ function supprimerCompte(){
 function seConnecterGoogle(){
   const auth=firebase.auth(),f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});
   const u=auth.currentUser;
-  const deja=(e,c)=>{if(e.code==="auth/credential-already-in-use"&&(e.credential||c))return auth.signInWithCredential(e.credential||c);throw e};
+  const deja=async(e,c)=>{if(e.code==="auth/credential-already-in-use"&&(e.credential||c)){await libererPseudo(firebase.database());return auth.signInWithCredential(e.credential||c)}throw e};
   const pr=pluginG()?preuveAppli().then(c=>u&&u.isAnonymous?u.linkWithCredential(c).catch(e=>deja(e,c)):auth.signInWithCredential(c))
     :u&&u.isAnonymous?u.linkWithPopup(f).catch(e=>deja(e)):auth.signInWithPopup(f);
   etatC("Connexion…");
@@ -1933,7 +2017,7 @@ async function seDeconnecter(){
   const y=lireSync();
   if(y&&y.h!==empreinte(texteLocal()))return etatC("La dernière sauvegarde n’a pas pu partir. Vérifie ta connexion avant de te déconnecter.");
   if(pluginG())await initG().then(g=>g.logout({provider:"google"})).catch(()=>{});
-  await firebase.auth().signOut();ecrireSync(null);serveur=null;delete s.eloL;delete s.duelEnCours;garder();menuC();
+  await firebase.auth().signOut();ecrireSync(null);garderCle("");pseudoVu="";serveur=null;delete s.eloL;delete s.duelEnCours;garder();menuC();
 }
 // Marché d'échange : marche/{uid}_{0..2}. La carte proposée quitte la collection tant que l'annonce existe.
 var mkAnnonces=[],mkMiennes=[],mkEtat="",mkMsg="",mkForm=null,mkDernier=0,mkUid="",mkOccupe=false;
@@ -2157,7 +2241,7 @@ boiteL().addEventListener("click",ev=>{
   if(a==="fermer")return boiteL().close();
   if(a==="menu"){quitterDuel();return menuL()}
   const code=document.getElementById("code-l")?.value||"";
-  b.disabled=true;({creer:creerPartie,rejoindre:()=>rejoindrePartie(code),chercher:chercherAdversaire,classement:montrerClassement}[a])().catch(e=>{console.warn(e);etatL(expliquer(e))}).finally(()=>b.disabled=false);
+  b.disabled=true;({creer:creerPartie,rejoindre:()=>rejoindrePartie(code),chercher:chercherAdversaire,classement:montrerClassement}[a])().catch(e=>{console.warn(e);if(a==="chercher"&&!(salon&&salon.lance)){quitterDuel();menuL()}etatL(expliquer(e))}).finally(()=>b.disabled=false);
 });
 // Pendant un duel, les coups passent par ici avant d’être appliqués
 window.addEventListener("click",ev=>{
