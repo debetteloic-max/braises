@@ -403,7 +403,7 @@ body.home #ecran-accueil{position:fixed;inset:0;z-index:15;display:flex;flex-dir
 @keyframes respire{from{transform:scale(1.02) translate(-.6%,0)}to{transform:scale(1.11) translate(.8%,-1%)}}
 .lave{position:absolute;border-radius:50%;background:radial-gradient(#ff7a1fcc,#ff3d0a44 45%,#0000 70%);mix-blend-mode:screen;animation:coulee 3.2s ease-in-out infinite alternate}
 .l1{left:2%;top:44%;width:26%;height:22%}.l2{right:0;top:42%;width:24%;height:24%;animation-delay:-1.1s}.l3{left:24%;top:66%;width:34%;height:18%;animation-delay:-2.3s}@keyframes coulee{from{opacity:.2}to{opacity:.85}}
-.eclair{position:absolute;left:0;right:0;top:0;height:40%;background:radial-gradient(ellipse at 68% 62%,#eef4ff,#9fb8ff88 25%,#0000 62%);mix-blend-mode:screen;opacity:0;animation:foudre 6s linear infinite}@keyframes foudre{0%,86%,89.5%,94%,100%{opacity:0}87%{opacity:.9}90%{opacity:.35}91%{opacity:.75}}
+.eclair{position:absolute;left:0;right:0;top:0;height:40%;background:radial-gradient(ellipse at 68% 62%,#eef4ff,#9fb8ff88 25%,#0000 62%);mix-blend-mode:screen;opacity:0}@keyframes foudre{0%,86%,89.5%,94%,100%{opacity:0}87%{opacity:.9}90%{opacity:.35}91%{opacity:.75}}
 #ecran-accueil::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#05020ccc,#0000 22%,#0000 48%,#05020ccc 78%,#05020c)}
 .braises-a{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}.braises-a i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffc057;box-shadow:0 0 8px 3px #ff5a1f;animation:envol var(--d) linear infinite;animation-delay:var(--r)}.braises-a i.cend{width:3px;height:3px;background:#c9bcb2;box-shadow:none;opacity:.6}
 @keyframes envol{0%{opacity:0}10%{opacity:.95}75%{opacity:.6}to{translate:var(--x) -105vh;opacity:0}}
@@ -1339,6 +1339,7 @@ function rendre(){
   majAccueil();
   document.querySelectorAll(".puces").forEach((e,i)=>e.scrollLeft=defil[i]||0);
   const duel=vue==="arene"&&!!A;document.body.classList.toggle("duel",duel);if(duel)scrollTo(0,0);
+  ambiance();
   try{if(!window.gel)localStorage.setItem("braises2",JSON.stringify(s))}catch(e){}
 }
 document.addEventListener("click",ev=>{
@@ -1440,7 +1441,7 @@ document.getElementById("cp-ok").addEventListener("click",async()=>{
 document.getElementById("choix-pseudo").addEventListener("cancel",ev=>ev.preventDefault());
 document.getElementById("choix-pseudo").addEventListener("close",demanderPseudo);
 const caseSons=document.getElementById("sons");caseSons.checked=s.sons!==false;
-caseSons.addEventListener("change",()=>{s.sons=caseSons.checked;rendre();clic()});
+caseSons.addEventListener("change",()=>{s.sons=caseSons.checked;rendre();ambiance();clic()});
 const regles=document.getElementById("regles");
 document.getElementById("regles-btn").addEventListener("click",()=>{document.getElementById("reglages").close();regles.showModal()});
 document.getElementById("regles-fermer").addEventListener("click",()=>regles.close());
@@ -1546,7 +1547,7 @@ function majAccueil(){
   document.querySelector('.dock [data-aller="packs"]').classList.toggle("pret-c",Date.now()-(s.quotidien||0)>=864e5);
 }
 document.querySelector(".braises-a").innerHTML=Array.from({length:34},(_,i)=>`<i class="${i%3?"":"cend"}" style="left:${i*29%100}%;--d:${7+i%6}s;--r:${-(i*.83).toFixed(2)}s;--x:${(i%7-3)*18}px"></i>`).join("");
-const montrerAccueil=oui=>{document.body.classList.toggle("home",oui);if(oui){majAccueil();scrollTo(0,0)}};
+const montrerAccueil=oui=>{document.body.classList.toggle("home",oui);if(oui){majAccueil();scrollTo(0,0)}ambiance()};
 document.getElementById("ecran-accueil").addEventListener("click",ev=>{
   if(ev.target.closest("#reg-a")){document.getElementById("reglages").showModal();return}
   const b=ev.target.closest("[data-aller]");if(!b)return;const v=b.dataset.aller;
@@ -2540,7 +2541,7 @@ function boutonChoixPub(){
   document.getElementById("reg-fermer").before(b);
 }
 async function pubReelle(){
-  if(pubEnCours)return;pubEnCours=true;
+  if(pubEnCours)return;pubEnCours=true;ambiance();
   const M=regieAds(),ecoutes=[];let gagne=false,fini;const ferme=new Promise(ok=>fini=ok);
   try{
     await preparerAds();
@@ -2552,7 +2553,7 @@ async function pubReelle(){
     const erreur=await ferme;await new Promise(ok=>setTimeout(ok,400));
     if(gagne)crediter();else avisB=erreur?"La publicité n’a pas pu s’afficher.":"Publicité fermée avant la fin : pas de pièces.";
   }catch(e){console.warn(e);avisB="Aucune publicité disponible pour le moment."}
-  finally{ecoutes.forEach(x=>x&&x.remove&&x.remove());pubEnCours=false;rendre()}
+  finally{ecoutes.forEach(x=>x&&x.remove&&x.remove());pubEnCours=false;rendre();ambiance()}
 }
 if(dansAppli())setTimeout(()=>preparerAds().catch(e=>console.warn(e)),1500);
 function ouvrirLigne(){const f=boiteL();if(!salon)menuL();if(!f.open)f.showModal();if(!salon)majElo()}
@@ -2583,5 +2584,83 @@ window.addEventListener("click",ev=>{
   if(d.a==="fin"){prendre();if(monTour){choix=null;occupe=true;jouerCoup({t:"f"})}return}
   if(d.a==="eclat"){prendre();if(monTour&&q.eclat){occupe=true;jouerCoup({t:"e"})}}
 },true);
+// Ambiance de l'accueil : souffle volcanique, braises, éclairs et tonnerre, tout est fabriqué par Web Audio
+// (le contexte audio est celui des bruitages, et le réglage « Activer les sons » commande les deux)
+var ambPret=false,amb=null,ambBrun=null,ambOrage=0,ambBraise=0;
+function bruitBrun(c){
+  const d=10,n=c.sampleRate*d,f=c.sampleRate*.5|0,b=c.createBuffer(2,n,c.sampleRate);
+  for(let v=0;v<2;v++){
+    const x=new Float32Array(n+f);let y=0,max=0;
+    for(let i=0;i<n+f;i++){y=(y+.02*(Math.random()*2-1))/1.02;x[i]=y}
+    const o=b.getChannelData(v);
+    for(let i=0;i<n;i++){o[i]=i<f?x[i]*Math.sqrt(i/f)+x[n+i]*Math.sqrt(1-i/f):x[i];max=Math.max(max,Math.abs(o[i]))}
+    for(let i=0;i<n;i++)o[i]/=max;
+  }
+  return b;
+}
+// Fond continu : grondement grave + souffle d'air sombre, qui respirent lentement
+function ambFond(c,sortie,brun){
+  const src=c.createBufferSource();src.buffer=brun;src.loop=true;
+  const filtre=(type,f,q,g)=>{const a=c.createBiquadFilter(),b=c.createGain();a.type=type;a.frequency.value=f;a.Q.value=q;b.gain.value=g;src.connect(a).connect(b).connect(sortie);return[a,b]};
+  const [,grave]=filtre("lowpass",190,.7,.095),[vent,air]=filtre("bandpass",430,.9,.20);
+  const lfo=(hz,cible,force)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=hz;g.gain.value=force;o.connect(g).connect(cible);o.start();return o};
+  const os=[lfo(.07,vent.frequency,170),lfo(.045,air.gain,.08),lfo(.11,grave.gain,.028)];
+  src.start();return()=>{src.stop();os.forEach(o=>o.stop())};
+}
+function ambGrain(c,sortie,t,type,f,q,duree,vol,pan){
+  const n=Math.max(8,c.sampleRate*duree|0),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-6*i/n);
+  const s_=c.createBufferSource(),a=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();
+  s_.buffer=b;a.type=type;a.frequency.value=f;a.Q.value=q;g.gain.value=vol;p.pan.value=pan;s_.connect(a).connect(g).connect(p).connect(sortie);s_.start(t);
+}
+function ambCrepite(c,sortie,t){
+  const pan=Math.random()*1.4-.7;
+  for(let i=0,n=1+Math.random()*3|0;i<n;i++)ambGrain(c,sortie,t+i*(.015+Math.random()*.07),"bandpass",1500+Math.random()*3800,1.6,.006+Math.random()*.022,.03+Math.random()*.1,pan);
+}
+function ambTonnerre(c,sortie,brun,t,pan,loin){
+  // claquement électrique sec
+  for(let i=0;i<7;i++)ambGrain(c,sortie,t+i*.016+Math.random()*.014,"highpass",1500+Math.random()*1800,.7,.014+Math.random()*.03,(.27-i*.03)*(1-loin*.5),pan);
+  const o=c.createOscillator(),og=c.createGain(),of=c.createBiquadFilter();o.type="sawtooth";o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(90,t+.09);of.type="highpass";of.frequency.value=500;og.gain.setValueAtTime(.1*(1-loin*.5),t);og.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(of).connect(og).connect(sortie);o.start(t);o.stop(t+.12);
+  // roulement sourd, par vagues irrégulières
+  const d=t+.16+loin*.5,dur=3.4+Math.random()*1.6,s_=c.createBufferSource(),a=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();
+  s_.buffer=brun;s_.loop=true;a.type="lowpass";a.Q.value=.6;a.frequency.setValueAtTime(950-loin*400,d);a.frequency.exponentialRampToValueAtTime(150,d+dur);p.pan.setValueAtTime(pan,d);p.pan.linearRampToValueAtTime(-pan*.5,d+dur);
+  g.gain.setValueAtTime(.0001,d);g.gain.linearRampToValueAtTime(.8-loin*.3,d+.09);
+  for(let x=.35;x<dur-.5;x+=.25+Math.random()*.3)g.gain.linearRampToValueAtTime((.68-loin*.26)*(1-x/dur)**1.3*(.45+Math.random()*.75)+.0001,d+x);
+  g.gain.linearRampToValueAtTime(.0001,d+dur);s_.connect(a).connect(g).connect(p).connect(sortie);s_.start(d,Math.random()*8);s_.stop(d+dur+.05);
+}
+function ambSortie(c,vol){const g=c.createGain(),k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;g.gain.value=vol;g.connect(k).connect(c.destination);return g}
+const ambAccueil=()=>document.body.classList.contains("home");
+// Son voulu : 0 en combat, en pub, en veille ou en muet ; plus discret dans les menus
+function ambNiveau(){return s.sons===false||document.hidden||pubEnCours||vue==="arene"&&!!A&&!ambAccueil()?0:ambAccueil()?1:.45}
+function ambiance(){
+  if(!ambPret)return;
+  const niv=ambNiveau();
+  if(!niv){
+    if(amb){const x=amb,t=audio.currentTime;amb=null;clearTimeout(ambBraise);x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{x.stop();x.g.disconnect()},700)}
+    return;
+  }
+  try{
+    audio=audio||new AudioContext();
+    if(audio.state!=="running"){audio.resume().then(()=>{if(!amb)ambiance()},()=>{});return}
+    if(!amb){ambBrun=ambBrun||bruitBrun(audio);const g=ambSortie(audio,0);amb={g,niv:0,stop:ambFond(audio,g,ambBrun)};ambBraises()}
+    if(amb.niv!==niv){amb.niv=niv;amb.g.gain.cancelScheduledValues(audio.currentTime);amb.g.gain.setTargetAtTime(niv,audio.currentTime,.5)}
+  }catch(e){console.warn(e)}
+}
+function ambBraises(){ambBraise=setTimeout(()=>{if(!amb)return;if(audio.state==="running")ambCrepite(audio,amb.g,audio.currentTime+.01);ambBraises()},90+Math.random()*520)}
+// Un éclair toutes les 6 à 9 secondes : le flash et le claquement partent ensemble (le flash reste sans le son)
+function eclairAccueil(){
+  if(document.hidden||!ambAccueil()||document.getElementById("intro"))return;
+  const x=12+Math.random()*76,loin=Math.random(),e=document.querySelector(".decor-a .eclair");
+  if(e&&e.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    e.style.background=`radial-gradient(ellipse at ${x}% ${38+Math.random()*30}%,#eef4ff,#9fb8ff88 25%,#0000 62%)`;
+    const f=.9-loin*.4;e.animate([{opacity:0},{opacity:f,offset:.06},{opacity:f*.25,offset:.2},{opacity:f*.75,offset:.3},{opacity:0}],{duration:620,easing:"ease-out"});
+  }
+  if(amb&&audio.state==="running")ambTonnerre(audio,amb.g,ambBrun,audio.currentTime+.01,(x-50)/60,loin);
+}
+(function orage(){clearTimeout(ambOrage);ambOrage=setTimeout(()=>{eclairAccueil();orage()},6000+Math.random()*3000)})();
+// Secours : si le navigateur bloque le son au chargement, le premier contact avec l'écran le débloque
+["touchstart","pointerdown","touchend","pointerup","click","keydown"].forEach(t=>addEventListener(t,()=>{if(s.sons!==false&&(!audio||audio.state!=="running"))ambiance()},{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{ambiance();if(!audio)return;if(document.hidden)setTimeout(()=>{if(document.hidden)audio.suspend()},400);else if(s.sons!==false)audio.resume().then(ambiance,()=>{})});
+ambPret=true;ambiance();
 majAccueil();
 </script></body></html>
