@@ -34,6 +34,9 @@ jobs:
           # Identifiant AdMob de l'application Braises
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9873463967836130~5447697248"/></application>#' android/app/src/main/AndroidManifest.xml
           grep -q APPLICATION_ID android/app/src/main/AndroidManifest.xml
+          # le jeu se joue à la verticale
+          sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#' android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
       - name: Mettre le logo
         run: |
           res=app/android/app/src/main/res
