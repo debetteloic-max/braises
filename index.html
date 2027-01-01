@@ -588,6 +588,11 @@ body.album h1{display:none}body.album{background:radial-gradient(ellipse at 50% 
 #case-vide{text-align:center;background:linear-gradient(#241a22,#100c12)}#case-vide .grand{width:120px;margin:0 auto 10px}#case-vide .pt{display:inline-block;width:11px;height:11px;border-radius:50%}
 @media(min-width:700px){body.album main{max-width:860px}.alb-grille{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.alb-nom{font-size:.78rem}.alb-tete{max-width:620px;margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){.grimoire{animation:none}}
+/* échange : même style que l'album */
+body.album .offre{background:linear-gradient(#241a22,#100c12);border:1px solid #c9982f88;box-shadow:inset 0 0 0 3px #0008,0 5px 14px #000a}body.album .offre h3{color:#f7dc92}
+#vue .mk-duo{width:100%;align-items:flex-start;gap:10px}#vue .mk-duo>div{flex:0 1 132px;max-width:132px;display:block}#vue .mk-duo>div>small{display:block;margin-bottom:5px;font-weight:800}#vue .mk-duo>span{align-self:center;color:#ffc857}
+.alb-x.neuf{color:#fff;background:linear-gradient(#a855f7,#6d28d9);border-color:#e9d5ff;font-size:.62rem;padding:3px 6px}
+.alb-tete>p{margin:8px 0 4px}
 /* paquet : même style que l'album */
 .deck-tete .elements{margin:10px 0 6px}.deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}.deck .alb.alb{display:block;position:relative;aspect-ratio:3/4;border-radius:8px;border-width:2px!important}
 .deck .alb.vide-a{background:linear-gradient(150deg,#221d26,#0b090d);border:1px solid #a47a2c55!important;border-width:1px!important;box-shadow:inset 0 3px 9px #000c;overflow:hidden}.deck .vide-a::before{left:21%;top:28%}
@@ -1320,7 +1325,7 @@ function rendre(){
   if(vue==="paquet")h=paquet();
   const sortie=code?`<p>Envoie ce code à ton ami (appui long pour copier) :</p><p style="user-select:all;word-break:break-all;background:#1d1238;padding:10px">${code}</p>`:"";
   if(vue==="packs")h+=ecranPacks();
-  const album=vue==="cartes"&&!forge;document.body.classList.toggle("album",album||vue==="paquet");
+  const album=vue==="cartes"&&!forge;document.body.classList.toggle("album",album||vue==="paquet"||vue==="echange");
   if(album)h+=albumEcran();
   if(vue==="cartes"&&forge)h+=`<p class="compteur">${ids().length} cartes différentes sur ${L.length}</p><p class="compteur">${fmt(moi.p)} pièces</p><button class="go" data-a="vendre" ${gain()?"":"disabled"}>Vendre tous les doublons (+${fmt(gain())})</button><p><small>Tu gardes un exemplaire de chaque carte, et toutes celles de ton paquet. Commune 5, peu commune 10, rare 25, super rare 50, épique 100, légendaire 300, mythique 1 500.</small></p><button data-a="forge" class="${forge?"on":""}">${forge?"↩️ Revenir à ma collection":"⚒️ Fabriquer une carte"}</button>${forge?"<p><small>Voici les cartes qui te manquent. Filtre-les, puis touche le prix sous la carte voulue.</small></p>":""}${filtres()}<div id="res">${resultats()}</div>`;
   if(vue==="combat")h+=ids().length<3?"<p>Il te faut 3 cartes différentes. Ouvre des packs.</p>":`<p>Choisis 3 cartes dans l’ordre. Feu > Eau > Plante > Foudre > Ombre > Glace > Feu : +3.</p>
@@ -1716,9 +1721,11 @@ function deckGrille(){
   const l=deckListe(),pp=albParPage(),nb=Math.max(1,Math.ceil(l.length/pp));page=Math.max(0,Math.min(page,nb-1));
   return (l.length?`<p class="alb-info">${l.length} carte${l.length>1?"s":""} · touche pour ajouter, 🔍 pour lire le pouvoir</p><div class="alb-grille">${l.slice(page*pp,page*pp+pp).map(deckCase).join("")}</div>`:`<p>${ids().length?"Aucune carte ne correspond.":"Tu n’as pas encore de carte. Ouvre des packs !"}</p>`)+albumPages(nb,`<span class="deck-nb ${s.paquet.length>=20?"plein":""}">🎴 <b>${s.paquet.length}</b>/20</span>`);
 }
-const grilleActive=()=>vue==="paquet"?deckGrille():vue==="cartes"&&!forge?albumGrille():resultats();
-const listeActive=()=>vue==="paquet"?deckListe():albumListe();
+const pageActive=()=>vue==="echange"&&mkForm?mkForm.page:page;
+const grilleActive=()=>vue==="echange"?mkResultats():vue==="paquet"?deckGrille():vue==="cartes"&&!forge?albumGrille():resultats();
+const listeActive=()=>vue==="echange"?mkListe():vue==="paquet"?deckListe():albumListe();
 function albumPages(nb,extra=""){
+  const page=pageActive();
   return `<div class="alb-nav">${extra}<button data-alb="page:${page-1}" ${page?"":"disabled"} aria-label="Page précédente">◀</button><button class="alb-choix" data-alb="sommaire" aria-label="Page ${page+1} sur ${nb}, ouvrir le sommaire">Page <b>${page+1}</b> / ${nb} ▾</button><button data-alb="page:${page+1}" ${page<nb-1?"":"disabled"} aria-label="Page suivante">▶</button></div>`;
 }
 function albumGrille(){
@@ -1766,7 +1773,7 @@ function albumEcran(){
 function voirCarte(k){
   if(document.getElementById("zoom"))return;
   const z=document.createElement("div");z.id="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-label",L[k].n);
-  z.innerHTML=carte(k)+`<p>N° ${numero(k)} · ${L[k].r} · ${moi.c[k]>1?moi.c[k]+" exemplaires":"1 exemplaire"}<br>Touche l’écran pour fermer</p>`;
+  z.innerHTML=carte(k)+`<p>N° ${numero(k)} · ${L[k].r} · ${moi.c[k]>1?moi.c[k]+" exemplaires":moi.c[k]?"1 exemplaire":"tu ne l’as pas encore"}<br>Touche l’écran pour fermer</p>`;
   document.body.append(z);
 }
 function voirVide(k,sur){
@@ -1782,7 +1789,7 @@ function voirVide(k,sur){
   f.innerHTML=`<div class="alb vide-a grand"><span>${numero(k)}</span></div><h2>Carte manquante</h2><p><i class="pt" style="background:${COUL_R(k)}"></i> ${L[k].r} · ${ELEMENTS[L[k].e]} ${E[L[k].e][0]} · coût ${cout(k)}</p><p><small>Trouve-la dans un pack ou au marché d’échange, ou fabrique-la.</small></p><button class="go" data-cv="${k}" data-sur="${sur?1:0}" ${manque>0?"disabled":""}>${sur?"Confirmer : ":"⚒️ Fabriquer · "}${fmt(prix)} or</button>${manque>0?`<p><small>Il te manque ${fmt(manque)} or.</small></p>`:""}<br><button data-cv="fermer">Fermer</button>`;
   if(!f.open)f.showModal();
 }
-function albumAller(n){page=n;document.getElementById("res").innerHTML=grilleActive();document.getElementById("res").scrollIntoView({block:"start"})}
+function albumAller(n){if(vue==="echange")mkForm.page=n;else page=n;document.getElementById("res").innerHTML=grilleActive();document.getElementById("res").scrollIntoView({block:"start"})}
 document.getElementById("vue").addEventListener("click",ev=>{
   const c=ev.target.closest("[data-voir]"),b=ev.target.closest("[data-alb]"),dk=ev.target.closest("[data-dk]");if(!c&&!b&&!dk)return;ev.stopPropagation();
   if(dk){
@@ -1810,13 +1817,13 @@ function ouvrirSommaire(){
   let f=document.getElementById("sommaire");
   if(!f){f=document.createElement("dialog");f.id="sommaire";f.className="fenetre";f.setAttribute("aria-label","Sommaire du Grimoire");document.body.append(f);
     f.addEventListener("click",ev=>{if(ev.target===f)return f.close();const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();f.close();if(b.dataset.pg!==undefined)albumAller(+b.dataset.pg)})}
-  const l=listeActive(),pp=albParPage(),nb=Math.max(1,Math.ceil(l.length/pp)),deck=vue==="paquet";
+  const l=listeActive(),pp=albParPage(),nb=Math.max(1,Math.ceil(l.length/pp)),deck=vue==="paquet",page=pageActive();
   f.innerHTML=`<h2>📖 Sommaire</h2><p>Touche une page. La jauge montre ${deck?"les cartes déjà dans ton paquet":"tes cartes"}.</p><div class="som-grille">${Array.from({length:nb},(_,i)=>{const c=l.slice(i*pp,i*pp+pp),a=c.filter(k=>deck?s.paquet.includes(k):moi.c[k]>0).length;
     return `<button data-pg="${i}" class="${i===page?"ici":""} ${a===c.length?"plein":""}" ${i===page?'aria-current="page"':""} aria-label="Page ${i+1}, ${a} cartes sur ${c.length}"><b>${i+1}</b><i><u style="width:${a/c.length*100}%"></u></i><small>${a}/${c.length}</small></button>`}).join("")}</div><button class="go">Fermer</button>`;
   f.showModal();const ici=f.querySelector(".ici"),g=f.querySelector(".som-grille");if(ici)g.scrollTop=ici.offsetTop-g.offsetTop-g.clientHeight/2+ici.offsetHeight/2;
 }
 document.addEventListener("toggle",ev=>{if(ev.target.id==="alb-filtres")albOuvert=ev.target.open},true);
-addEventListener("resize",()=>{if(document.body.classList.contains("album")&&albumEcran.pp!==albParPage()){albumEcran.pp=albParPage();document.getElementById("res").innerHTML=grilleActive()}});
+addEventListener("resize",()=>{if(document.body.classList.contains("album")&&albumEcran.pp!==albParPage()){albumEcran.pp=albParPage();const e=document.getElementById("res");if(e)e.innerHTML=grilleActive()}});
 // Fabrication : obtenir une carte précise contre de l'or (environ 8 fois son prix de revente)
 var forge=false,fabSur=null;
 function coutForge(k){return {Commune:70,"Peu commune":140,Rare:350,"Super Rare":700,"Épique":1500,"Légendaire":4000,Mythique:12000}[L[k].r]}
@@ -2414,43 +2421,48 @@ async function mkVider(base,uid){
   for(const o of mkMiennes)await delai(base.ref("marche/"+o.id).transaction(v=>v&&v.a?undefined:null,undefined,false));
   await mkRanger(base,uid);
 }
-const mkDuo=(a,b,ga,gb)=>`<div class="mk-duo"><div><small>${ga}</small>${unique(carte(a),"p")}</div><span>⇄</span><div><small>${gb}</small>${unique(carte(b),"p")}</div></div>`;
+const mkDuo=(a,b,ga,gb)=>`<div class="mk-duo"><div><small>${ga}</small>${mkCarte(a)}</div><span>⇄</span><div><small>${gb}</small>${mkCarte(b)}</div></div>`;
 // Choix d'une carte : la même grille d'images que dans les autres menus, 12 par page
 const mkPuce=(f,cle,v,nom,o)=>`<div class="puces" role="group" aria-label="${nom}">${o.map(([x,n,i])=>`<button class="puce ${x===v?"actif":""}" data-mk="filtre" data-i="${cle}:${x}" aria-pressed="${x===v}">${i||""}${n}</button>`).join("")}</div>`;
 const mkVierge=()=>({page:0,el:-1,fr:"",fc:"",q:"",dbl:false});
-function mkResultats(){
-  const f=mkForm,d=f.d,donne=f.choix==="d",[min,max]=f.fc?f.fc.split("-").map(Number):[0,99],mot=simple(f.q.trim());
+// Petite carte façon album, avec loupe. attr : attributs du bouton, badge : texte en haut à droite
+function mkCarte(k,attr,badge){
+  const c=L[k],dedans=`<span class="alb-art">${art(k)}</span><span class="alb-cout">${cout(k)}</span>${badge||""}<span class="alb-nom">${c.n}<em>⚔ ${stats(k)[0]}　♥ ${stats(k)[1]}</em></span>`,st=`style="--r:${COUL_R(k)};--e:${E[c.e][1]}"`;
+  return `<div class="deck-case"><button class="alb" ${attr||`data-voir="${k}"`} ${st} aria-label="${c.n}, ${c.r}, coût ${cout(k)}, ${moi.c[k]?"tu en as "+moi.c[k]:"pas encore dans ta collection"}">${dedans}</button>${attr?`<button class="deck-loupe" data-voir="${k}" aria-label="Voir ${c.n} en grand">🔍</button>`:""}</div>`;
+}
+const mkBadge=k=>moi.c[k]?`<span class="alb-x ${moi.c[k]>1?"":"libre"}">×${moi.c[k]}</span>`:'<span class="alb-x neuf">Nouveau</span>';
+function mkListe(){
+  const f=mkForm,d=f.d,donne=f.choix==="d",[min,max]=f.fc?f.fc.split("-").map(Number):[0,99],mot=simple(f.q.trim()),num=/^\d+$/.test(mot)?+mot:0;
   let l=donne?ids().sort((a,b)=>(moi.c[b]>1)-(moi.c[a]>1)||mkOrdre(a,b)):L.map((_,k)=>k).filter(k=>k!==d&&L[k].r===L[d].r).sort((a,b)=>!!moi.c[a]-!!moi.c[b]||mkOrdre(a,b));
-  l=l.filter(k=>(!donne||!f.dbl||moi.c[k]>1)&&(!donne||!f.fr||L[k].r===f.fr)&&(f.el<0||L[k].e===f.el)&&cout(k)>=min&&cout(k)<=max&&(!mot||simple(L[k].n).includes(mot)));
+  l=l.filter(k=>(!donne||!f.dbl||moi.c[k]>1)&&(!donne||!f.fr||L[k].r===f.fr)&&(f.el<0||L[k].e===f.el)&&cout(k)>=min&&cout(k)<=max&&(!mot||(num?k+1===num:simple(L[k].n).includes(mot))));
   if(f.tri)l.sort((a,b)=>(cout(a)-cout(b))*f.tri);
-  const n=Math.max(1,Math.ceil(l.length/12));f.page=Math.max(0,Math.min(f.page,n-1));
-  return `<p>${l.length} carte${l.length>1?"s":""} trouvée${l.length>1?"s":""}</p>`+
-    (l.length?`<div class="grille">${l.slice(f.page*12,f.page*12+12).map(k=>unique(carte(k,moi.c[k]?"Tu en as "+moi.c[k]:"Pas encore",`data-mk="prendre" data-i="${k}"`),"p")).join("")}</div>`:"")+
-    (n>1?`<div class="mk-pages"><button data-mk="page" data-i="-1" ${f.page?"":"disabled"}>◀</button><span>Page ${f.page+1} / ${n}</span><button data-mk="page" data-i="1" ${f.page<n-1?"":"disabled"}>▶</button></div>`:"");
+  return l;
+}
+function mkResultats(){
+  const f=mkForm,l=mkListe(),pp=albParPage(),n=Math.max(1,Math.ceil(l.length/pp));f.page=Math.max(0,Math.min(f.page,n-1));
+  return l.length?`<p class="alb-info">${l.length} carte${l.length>1?"s":""} · touche pour choisir, 🔍 pour lire le pouvoir</p><div class="alb-grille">${l.slice(f.page*pp,f.page*pp+pp).map(k=>mkCarte(k,`data-mk="prendre" data-i="${k}"`,mkBadge(k))).join("")}</div>${n>1?albumPages(n):""}`:"<p>Aucune carte ici.</p>";
 }
 function mkGrille(){
   const f=mkForm,donne=f.choix==="d",nb=donne?ids().filter(k=>moi.c[k]>1).length:0,tri=f.tri||"";
-  return `<h2>${donne?"Carte que tu donnes":"Carte que tu veux"}</h2><p>${donne?"Touche une carte pour la choisir.":`Même rareté que ta carte : <b>${L[f.d].r}</b>.`}</p>
-  <button data-mk="retour">↩️ Retour</button>
-  <div class="filtres"><input id="mk-q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher par nom" value="${f.q.replace(/"/g,"&quot;")}">
-  ${pucesEl(f.el,i=>`data-mk="el" data-i="${i}"`)}
-  ${donne?mkPuce(f,"fr",f.fr,"Rareté",[["","Toutes"],...P7.map((r,i)=>[r,r,point(COULR[i])])]):""}
+  return `<div class="alb-tete"><h2>${donne?"Je donne":"Je veux"}</h2><p>${donne?"Choisis la carte à échanger.":`Même rareté que ta carte : <b>${L[f.d].r}</b>.`}</p><button data-mk="retour">↩️ Retour</button></div>
+  <div class="filtres">${pucesEl(f.el,i=>`data-mk="el" data-i="${i}"`)}${donne?`<label><input type="checkbox" id="mk-dbl" ${f.dbl?"checked":""}> Doublons uniquement (${nb})</label>`:""}</div>
+  <details id="alb-filtres" ${albOuvert?"open":""}><summary>🔎 Recherche et filtres${[f.fr,f.fc,tri,f.q.trim()].filter(Boolean).length?` (${[f.fr,f.fc,tri,f.q.trim()].filter(Boolean).length})`:""} ▾</summary><div class="filtres"><input id="mk-q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher par nom" value="${f.q.replace(/"/g,"&quot;")}">${donne?mkPuce(f,"fr",f.fr,"Rareté",[["","Toutes"],...P7.map((r,i)=>[r,r,point(COULR[i])])]):""}
   ${mkPuce(f,"fc",f.fc,"Coût en mana",[["","Tous",CRISTAL],["1-2","1-2",CRISTAL],["3-4","3-4",CRISTAL],["5-6","5-6",CRISTAL],["7-99","7+",CRISTAL]])}
-  <details class="tri"><summary>⇅ ${TRIS.find(x=>x[0]===tri)[1]} ▾</summary><div>${TRIS.map(([x,n])=>`<button class="puce ${x===tri?"actif":""}" data-mk="filtre" data-i="tri:${x}">${n}</button>`).join("")}</div></details>
-  ${donne?`<label><input type="checkbox" id="mk-dbl" ${f.dbl?"checked":""}> Doublons uniquement (${nb})</label>`:""}</div><div id="mk-res">${mkResultats()}</div>`;
+  <details class="tri"><summary>⇅ ${TRIS.find(x=>x[0]===tri)[1]} ▾</summary><div>${TRIS.map(([x,n])=>`<button class="puce ${x===tri?"actif":""}" data-mk="filtre" data-i="tri:${x}">${n}</button>`).join("")}</div></details></div></details>
+  <div id="res">${mkResultats()}</div>`;
 }
-document.addEventListener("input",ev=>{if(ev.target.id==="mk-q"&&mkForm){mkForm.q=ev.target.value;mkForm.page=0;document.getElementById("mk-res").innerHTML=mkResultats()}});
+document.addEventListener("input",ev=>{if(ev.target.id==="mk-q"&&mkForm){mkForm.q=ev.target.value;mkForm.page=0;document.getElementById("res").innerHTML=mkResultats()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="mk-dbl"&&mkForm){mkForm.dbl=ev.target.checked;mkForm.page=0;rendre()}});
 const mkOrdre=(a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n);
 function marcheEcran(){
   if(!mkForm&&Date.now()-mkDernier>15000)setTimeout(chargerMarche,0);
-  const titre="<h2>Marché d’échange</h2>";
+  const titre='<div class="alb-tete"><h2>Marché d’échange</h2></div>';
   if(mkEtat==="google")return `${titre}<p>Connecte-toi avec Google pour échanger avec les autres joueurs.</p><button class="go" data-mk="compte">Se connecter</button><br><button data-mk="actualiser">C’est fait, ouvrir le marché</button>`;
   if(mkEtat==="erreur")return `${titre}<p>Le marché est inaccessible. Vérifie ta connexion internet.</p><button class="go" data-mk="actualiser">Réessayer</button>`;
   if(mkEtat!=="ok")return `${titre}<p>Chargement…</p>`;
   const reste=mkReste();
   if(mkForm&&mkForm.choix)return mkGrille();
-  let h=`${titre}<p>${reste} échange${reste>1?"s":""} restant${reste>1?"s":""} aujourd’hui · échange entre cartes de même rareté</p>${mkMsg}`;
+  let h=`<div class="alb-tete"><h2>Marché d’échange</h2><p class="alb-compte"><b>${reste}</b> échange${reste>1?"s":""} restant${reste>1?"s":""} aujourd’hui</p><p><small>Les deux cartes ont toujours la même rareté.</small></p></div>${mkMsg}`;
   if(mkForm){
     const d=mkForm.d;
     h+=`<div class="offre echange"><h3>Nouvelle annonce</h3>${ids().length?`<button data-mk="ouvrir" data-i="d">${d===null?"Choisir la carte que tu donnes":"Changer la carte donnée"}</button>`:"<p>Tu n’as pas encore de carte. Ouvre des packs !</p>"}${d!==null&&moi.c[d]===1?"<p><small>⚠️ C’est ton seul exemplaire : elle quittera ta collection.</small></p>":""}${d!==null?`<button data-mk="ouvrir" data-i="w">${mkForm.w===null?"Choisir la carte que tu veux":"Changer la carte voulue"}</button>`:""}${d!==null&&mkForm.w!==null?mkDuo(d,mkForm.w,"Tu donnes","Tu reçois"):""}<button class="go" data-mk="publier" ${d!==null&&mkForm.w!==null&&reste?"":"disabled"}>Publier</button><br><button data-mk="fermer">Annuler</button></div>`;
