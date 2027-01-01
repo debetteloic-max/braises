@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;700;800&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Braises, cartes à collectionner</title>
-<meta name="claude:search" content="Jeu de cartes à collectionner en français à jouer sur téléphone. On ouvre des packs parmi plus de 1 000 cartes, on compose son paquet, on combat l’ordinateur et on échange ses cartes par code. Ambiance nocturne, cartes colorées par élément.">
+<meta name="claude:search" content="Jeu de cartes à collectionner en français à jouer sur téléphone. On ouvre des packs parmi plus de 1 000 cartes, on compose son paquet, on combat l’ordinateur et on échange ses cartes au marché. Ambiance nocturne, cartes colorées par élément.">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:inherit}
@@ -545,6 +545,7 @@ html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:200;po
 html::before{top:0;height:env(safe-area-inset-top,0px)}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 #fete,#tuto,#zoom,#pile-face,.fin{box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+.mk-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.mk-duo>div{flex:1;min-width:0;max-width:140px;text-align:center}.mk-duo>span{font-size:26px}.mk-duo .c{width:100%}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil">🏠 Accueil</button><nav id="onglets"></nav>
@@ -1185,7 +1186,7 @@ function rendre(){
     <p>Duel avec un ami : créez chacun votre code, puis collez celui de l’autre avec la même équipe choisie.</p>
     <button data-a="equipe" ${eq.length<3?"disabled":""}>Créer mon code</button>${sortie}<input id="saisie" placeholder="Code de ton ami"><button data-a="duel" ${eq.length<3?"disabled":""}>Affronter</button>
     ${grille(ids().slice(page*20,page*20+20).map(k=>{const r=eq.indexOf(k);return carte(k,r<0?"Duel "+L[k].f:"Manche "+(r+1),`data-k="${k}"`,r<0?"":"choisie")}).join(""))}${pages()}`;
-  if(vue==="echange")h+=`<p>Pour échanger, envoyez-vous chacun une carte.</p><div class="offre echange"><h2>Envoyer une carte</h2><details class="tri"><summary>${don&&moi.c[don]?L[don].n:"Carte à envoyer"} ▾</summary><div class="liste">${ids().sort((a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n)).map(k=>ligneDon(k)).join("")||"<p>Aucune carte</p>"}</div></details>${don&&moi.c[don]?`<div class="grille apercu-don">${unique(carte(+don),"p")}</div>`:""}<button class="go" data-a="envoi" ${don?"":"disabled"}>Envoyer (la carte quitte ta collection)</button>${sortie}</div><div class="offre echange"><h2>Recevoir une carte</h2><input id="saisie" placeholder="Code reçu" aria-label="Code reçu" autocomplete="off"><button class="go" data-a="recu">Recevoir la carte</button></div>`;
+  if(vue==="echange")h=marcheEcran();
   const defil=[...document.querySelectorAll(".puces")].map(e=>e.scrollLeft);
   document.getElementById("vue").innerHTML=h;
   majAccueil();
@@ -1235,8 +1236,6 @@ document.addEventListener("click",ev=>{
   if(d.a==="solo"){combat([tirer(),tirer(),tirer()],true);scrollTo(0,0)}
   if(d.a==="equipe")code=btoa(JSON.stringify(["e",eq]));
   if(d.a==="duel"){const r=lire(t);if(r&&r[0]==="e"&&r[1].length===3)combat(r[1],false);else msg="<p>Ce code de duel n’est pas valide.</p>";scrollTo(0,0)}
-  if(d.a==="envoi"&&moi.c[don]>0){ajoute(+don,-1);code=btoa(JSON.stringify(["c",[+don],Math.random()]));don="";pack=[];msg=""}
-  if(d.a==="recu"){const r=lire(t);if(r&&r[0]==="c"&&!s.vus.includes(t.trim())){ajoute(r[1][0],1);s.vus.push(t.trim());msg=`<p><b>Reçu : ${L[r[1][0]].n}</b></p>`}else msg="<p>Code non valide ou déjà utilisé.</p>"}
   rendre();
 });
 document.addEventListener("change",ev=>{if(["fr","fc","tri"].includes(ev.target.id)){const v=ev.target.value;if(ev.target.id==="fr")fr=v;else if(ev.target.id==="fc")fc=v;else tri=v;page=0;rendre()}
@@ -1896,6 +1895,7 @@ function supprimerCompte(){
     while(envoi&&Date.now()<fin)await new Promise(ok=>setTimeout(ok,200));
     delete s.duelEnCours;await fileElo;
     const {uid,base}=await connecter();
+    if(!u.isAnonymous)await mkVider(base,uid).catch(e=>console.warn(e));
     await delai(base.ref("sauvegardes/"+uid).remove());
     await delai(base.ref("joueurs/"+uid).remove());
     await base.ref("attente").transaction(v=>v&&v.uid===uid?null:v).catch(()=>{});
@@ -1924,6 +1924,147 @@ async function seDeconnecter(){
   if(pluginG())await initG().then(g=>g.logout({provider:"google"})).catch(()=>{});
   await firebase.auth().signOut();ecrireSync(null);serveur=null;delete s.eloL;delete s.duelEnCours;garder();menuC();
 }
+// Marché d'échange : marche/{uid}_{0..2}. La carte proposée quitte la collection tant que l'annonce existe.
+var mkAnnonces=[],mkMiennes=[],mkEtat="",mkMsg="",mkForm=null,mkDernier=0,mkUid="",mkOccupe=false;
+const mkVol=new Set();
+const mkJour=()=>{const j=new Date().toLocaleDateString("fr-CA");if(!s.mkJour||s.mkJour.jour!==j)s.mkJour={jour:j,n:0};return s.mkJour};
+const mkReste=()=>Math.max(0,3-mkJour().n);
+const mkTexte=t=>String(t).slice(0,20).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mkValide=o=>!!o&&typeof o.v==="string"&&!!L[o.d]&&!!L[o.w]&&o.d!==o.w&&L[o.d].r===L[o.w].r;
+const mkSauver=()=>{garder();envoyer().catch(e=>console.warn(e))};
+async function mkBase(){
+  const {base}=await connecter(),u=compteGoogle();
+  if(u&&mkUid!==u.uid){await u.getIdToken(true);mkUid=u.uid}
+  return{base,uid:u&&u.uid};
+}
+// Range les annonces terminées : carte reçue si acceptée, carte rendue si l'annonce a disparu
+async function mkRanger(base,uid){
+  s.mk=s.mk||{};s.mkFait=s.mkFait||[];mkMiennes=[];
+  for(let i=0;i<3;i++){
+    const id=uid+"_"+i;if(mkVol.has(id))continue;
+    const ref=base.ref("marche/"+id),o=(await delai(ref.get())).val(),loc=s.mk[id];
+    if(mkVol.has(id))continue;
+    if(o&&s.mkFait.includes(o.n)){await delai(ref.remove());continue}
+    if(o&&o.a){
+      ajoute(o.w,1);s.mkFait=[...s.mkFait,o.n].slice(-30);delete s.mk[id];mkSauver();
+      mkMsg+=`<p><b>Échange réussi ! Tu reçois : ${L[o.w].n}</b></p>`;
+      await delai(ref.remove());continue;
+    }
+    if(o){if(!loc||loc.n!==o.n){s.mk[id]={d:o.d,w:o.w,n:o.n};garder()}mkMiennes.push({...o,id});continue}
+    if(loc){ajoute(loc.d,1);delete s.mk[id];mkSauver();mkMsg+=`<p>${L[loc.d].n} est revenue dans ta collection.</p>`}
+  }
+}
+function mkAppliquer(x){
+  if(!s.mkAch||s.mkAch.n!==x.n)return;
+  ajoute(x.w,-1);ajoute(x.d,1);mkJour().n++;delete s.mkAch;mkSauver();
+  mkMsg=`<p><b>Échange réussi ! Tu reçois : ${L[x.d].n}</b></p>`;
+}
+async function chargerMarche(){
+  if(mkOccupe)return;mkOccupe=true;mkDernier=Date.now();
+  try{
+    const {base,uid}=await mkBase();
+    if(!uid){mkEtat="google";return}
+    if(s.mkAch){
+      const x=s.mkAch,o=(await delai(base.ref("marche/"+x.id).get())).val();
+      if(o&&o.n===x.n&&o.a===uid)mkAppliquer(x);else{delete s.mkAch;garder()}
+    }
+    await mkRanger(base,uid);
+    const tout=(await delai(base.ref("marche").orderByChild("t").limitToLast(100).get())).val()||{};
+    mkAnnonces=Object.entries(tout).map(([id,o])=>({...o,id})).filter(o=>mkValide(o)&&!o.a&&o.v!==uid).sort((a,b)=>b.t-a.t);
+    mkEtat="ok";
+  }catch(e){console.warn(e);mkEtat="erreur"}
+  finally{mkOccupe=false;mkDernier=Date.now();if(vue==="echange")rendre()}
+}
+async function mkPublier(){
+  const f=mkForm;if(!f||!f.d&&f.d!==0||!f.w&&f.w!==0||mkOccupe)return;
+  if(!mkReste()){mkMsg="<p>Tu as fait tes 3 échanges du jour. Reviens demain !</p>";return rendre()}
+  mkOccupe=true;mkMsg="";
+  try{
+    const {base,uid}=await mkBase();if(!uid){mkEtat="google";return}
+    await mkRanger(base,uid);
+    const id=[0,1,2].map(i=>uid+"_"+i).find(x=>!mkMiennes.some(o=>o.id===x)&&!mkVol.has(x)&&!(s.mk||{})[x]);
+    if(!id){mkMsg="<p>Tu as déjà 3 annonces. Retires-en une.</p>";return}
+    const o={v:uid,p:pseudo().slice(0,20),d:f.d,w:f.w,n:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now()};
+    if((moi.c[o.d]||0)<2||!mkValide(o))return;
+    ajoute(o.d,-1);s.mk[id]={d:o.d,w:o.w,n:o.n};mkJour().n++;garder();mkVol.add(id);
+    const envoi_=base.ref("marche/"+id).set(o);
+    envoi_.then(()=>{mkVol.delete(id);mkSauver()},e=>{console.warn(e);mkVol.delete(id);if(s.mk[id]&&s.mk[id].n===o.n){delete s.mk[id];ajoute(o.d,1);mkJour().n--;garder()}mkMsg="<p>L’annonce n’a pas pu partir. Ta carte est revenue.</p>";if(vue==="echange")rendre()});
+    await delai(envoi_);
+    mkForm=null;mkMiennes.push({...o,id});mkMsg="<p><b>Annonce publiée !</b> Reviens ici pour récupérer ta carte quand quelqu’un accepte.</p>";
+  }catch(e){console.warn(e);mkMsg=mkMsg||"<p>Connexion impossible. Réessaie.</p>"}
+  finally{mkOccupe=false;if(vue==="echange")rendre()}
+}
+async function mkRetirer(id){
+  if(mkOccupe)return;mkOccupe=true;mkMsg="";
+  try{
+    const {base,uid}=await mkBase();if(!uid){mkEtat="google";return}
+    const r=await delai(base.ref("marche/"+id).transaction(v=>v&&v.a?undefined:null,undefined,false));
+    const loc=(s.mk||{})[id];
+    if(r.committed&&loc){ajoute(loc.d,1);delete s.mk[id];if(mkJour().n>0)mkJour().n--;mkSauver();mkMsg=`<p>Annonce retirée. ${L[loc.d].n} est revenue.</p>`}
+    await mkRanger(base,uid);
+  }catch(e){console.warn(e);mkMsg="<p>Connexion impossible. Réessaie.</p>"}
+  finally{mkOccupe=false;if(vue==="echange")rendre()}
+}
+async function mkAccepter(id){
+  const o=mkAnnonces.find(x=>x.id===id);
+  if(!o||mkOccupe||!mkReste()||(moi.c[o.w]||0)<2)return;
+  mkOccupe=true;mkMsg="";
+  try{
+    const {base,uid}=await mkBase();if(!uid){mkEtat="google";return}
+    const x={id,n:o.n,d:o.d,w:o.w};s.mkAch=x;garder();
+    const essai=base.ref("marche/"+id).transaction(v=>{if(v===null)return v;if(v.a||v.n!==x.n||v.d!==x.d||v.w!==x.w)return;return{...v,a:uid}},undefined,false).then(r=>{
+      const v=r.committed&&r.snapshot.val();
+      if(v&&v.a===uid)mkAppliquer(x);else{if(s.mkAch&&s.mkAch.n===x.n){delete s.mkAch;garder()}mkMsg="<p>Trop tard, cette annonce n’est plus disponible.</p>"}
+      mkAnnonces=mkAnnonces.filter(a=>a.id!==id);if(vue==="echange")rendre();
+    });
+    await delai(essai);
+  }catch(e){console.warn(e);mkMsg="<p>Connexion impossible. Réessaie.</p>"}
+  finally{mkOccupe=false;if(vue==="echange")rendre()}
+}
+// Avant de supprimer le compte : reprendre ses cartes et effacer ses annonces
+async function mkVider(base,uid){
+  await mkRanger(base,uid);
+  for(const o of mkMiennes)await delai(base.ref("marche/"+o.id).transaction(v=>v&&v.a?undefined:null,undefined,false));
+  await mkRanger(base,uid);
+}
+const mkDuo=(a,b,ga,gb)=>`<div class="mk-duo"><div><small>${ga}</small>${unique(carte(a),"p")}</div><span>⇄</span><div><small>${gb}</small>${unique(carte(b),"p")}</div></div>`;
+function mkChoix(champ,titre,liste){
+  const k=mkForm[champ];
+  return `<details class="tri"><summary>${k===null?titre:L[k].n} ▾</summary><div class="liste">${liste.map(i=>`<button data-mk="${champ}" data-i="${i}">${L[i].n} <small>${L[i].r} · ${moi.c[i]?"x"+moi.c[i]:"pas encore"}</small></button>`).join("")||"<p>Aucune carte</p>"}</div></details>`;
+}
+const mkOrdre=(a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n);
+function marcheEcran(){
+  if(!mkForm&&Date.now()-mkDernier>15000)setTimeout(chargerMarche,0);
+  const titre="<h2>Marché d’échange</h2>";
+  if(mkEtat==="google")return `${titre}<p>Connecte-toi avec Google pour échanger avec les autres joueurs.</p><button class="go" data-mk="compte">Se connecter</button><br><button data-mk="actualiser">C’est fait, ouvrir le marché</button>`;
+  if(mkEtat==="erreur")return `${titre}<p>Le marché est inaccessible. Vérifie ta connexion internet.</p><button class="go" data-mk="actualiser">Réessayer</button>`;
+  if(mkEtat!=="ok")return `${titre}<p>Chargement…</p>`;
+  const reste=mkReste();
+  let h=`${titre}<p>${reste} échange${reste>1?"s":""} restant${reste>1?"s":""} aujourd’hui · même rareté, cartes en double</p>${mkMsg}`;
+  if(mkForm){
+    const doubles=Object.keys(moi.c).map(Number).filter(k=>moi.c[k]>1).sort(mkOrdre),d=mkForm.d;
+    const voulues=d===null?[]:L.map((_,k)=>k).filter(k=>k!==d&&L[k].r===L[d].r).sort((a,b)=>!!moi.c[a]-!!moi.c[b]||mkOrdre(a,b));
+    h+=`<div class="offre echange"><h3>Nouvelle annonce</h3>${doubles.length?mkChoix("d","Carte que tu donnes",doubles):"<p>Il te faut une carte en double. Ouvre des packs !</p>"}${d!==null?mkChoix("w","Carte que tu veux",voulues):""}${d!==null&&mkForm.w!==null?mkDuo(d,mkForm.w,"Tu donnes","Tu reçois"):""}<button class="go" data-mk="publier" ${d!==null&&mkForm.w!==null&&reste?"":"disabled"}>Publier</button><br><button data-mk="fermer">Annuler</button></div>`;
+  }else h+=`<button class="go" data-mk="nouveau" ${reste?"":"disabled"}>+ Publier une annonce</button><br><button data-mk="actualiser">🔄 Actualiser</button>`;
+  h+=mkMiennes.map(o=>`<div class="offre"><h3>Ton annonce</h3>${mkDuo(o.d,o.w,"Tu donnes","Tu veux")}<button data-mk="retirer" data-i="${o.id}">Retirer l’annonce</button></div>`).join("");
+  const peut=o=>(moi.c[o.w]||0)>1,liste=[...mkAnnonces].sort((a,b)=>peut(b)-peut(a)).slice(0,20);
+  h+=liste.map(o=>`<div class="offre"><h3>${mkTexte(o.p)}</h3>${mkDuo(o.d,o.w,"Il donne","Il veut")}<button class="go" data-mk="accepter" data-i="${o.id}" ${peut(o)&&reste?"":"disabled"}>Accepter</button>${peut(o)?"":`<p><small>Il te faut ${L[o.w].n} en double.</small></p>`}</div>`).join("")||"<p>Aucune annonce pour l’instant. Publie la première !</p>";
+  return h;
+}
+document.getElementById("vue").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-mk]");if(!b)return;ev.stopPropagation();
+  const a=b.dataset.mk,i=b.dataset.i;
+  if(a==="compte")return void ouvrirCompte();
+  if(a==="actualiser"){mkMsg="";mkEtat="";mkDernier=Date.now();rendre();return void chargerMarche()}
+  if(a==="nouveau"){mkForm={d:null,w:null};mkMsg=""}
+  if(a==="fermer")mkForm=null;
+  if(a==="d"){mkForm.d=+i;mkForm.w=null}
+  if(a==="w")mkForm.w=+i;
+  if(a==="publier")return void mkPublier();
+  if(a==="retirer")return void mkRetirer(i);
+  if(a==="accepter")return void mkAccepter(i);
+  rendre();
+});
 document.getElementById("compte-btn").addEventListener("click",ouvrirCompte);
 boiteC().addEventListener("close",()=>{choixEnAttente=null});
 boiteC().addEventListener("click",ev=>{
