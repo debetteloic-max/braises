@@ -712,6 +712,20 @@ body.duel{background:radial-gradient(ellipse at 50% 46%,#3a1712,#150d10 52%,#060
 .alb-tete .enclume{display:block;width:118px;height:102px;margin:0 auto 2px;filter:drop-shadow(0 0 12px #ff8a2a88) drop-shadow(0 5px 6px #000)}.alb-tete>button[data-a=forge]{margin:4px 0 2px}
 .forge-case .alb-art{filter:grayscale(.35) brightness(.85)}.forge-case.cher .alb-art{filter:grayscale(.85) brightness(.55)}
 #vue .forge-case .fabriquer{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:36px;margin:6px 0 2px;padding:4px 2px;border-radius:10px;font:800 .84rem Nunito,sans-serif;white-space:nowrap}.forge-case .fabriquer .i3{width:20px;height:20px}
+/* fluidité : les halos et reflets ne font plus redessiner l'écran à chaque image */
+.m.pret,.m.pret.garde{box-shadow:0 0 8px 3px #22c55e,0 0 16px 5px #22c55e88;animation:flotte 3s ease-in-out infinite}
+.m.pret::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;box-shadow:0 0 14px 6px #4ade80,0 0 28px 10px #4ade8099;opacity:0;animation:pouls-o 1.2s ease-in-out infinite;will-change:opacity}.m.pret.garde::before{border-radius:inherit}
+@keyframes pouls-o{50%{opacity:1}}
+.duel .main .c.k::before{inset:0 auto 0 -100%!important;width:300%;mix-blend-mode:normal!important;background:linear-gradient(115deg,#0000 44%,#7df9ff33 47%,#ffffff66 50%,#ff9df533 53%,#0000 56%)!important;background-size:100% 100%!important;animation:holo-t 3.2s ease-in-out infinite!important;will-change:transform}
+@keyframes holo-t{0%{transform:translateX(-34%)}65%,to{transform:translateX(34%)}}
+button.ban.classee:not(.c):not(.m):not(.on):not(.go){animation:none;box-shadow:0 0 10px 3px #ff6a1f,0 -5px 20px 4px #ff3d0a88}button.ban.rapide:not(.c):not(.m):not(.on):not(.go){animation:none}
+.dock .pret-c::after{animation-name:point-t;box-shadow:0 0 7px 2px #ef2b2d}@keyframes point-t{50%{scale:1.3}}
+body.leger :is(.vie i,.vie b,.braises-a i,.ambiance,.meteo),body.leger .m.pret::before{animation:none!important;opacity:0}
+body.leger .m.pret{animation:none!important;box-shadow:0 0 12px 5px #22c55e}
+body.leger::before,body.leger::after,body.leger :is(.logo,.c.k::before,.ban::after,.coulee,.grimoire,.embleme .rayons){animation:none!important}
+body.leger .c.k::before,body.leger .duel .main .c.k::before,body.leger.duel .main .c.k::before{display:none!important}
+body.leger :is(.i3,.ico,.grimoire){filter:none!important}
+@media(prefers-reduced-motion:reduce){.m.pret::before,.duel .main .c.k::before{animation:none!important}}
 /* icônes en relief : <i class="i3 nom"> */
 .i3{display:inline-block;flex:none;width:1.5em;height:1.5em;background:center/contain no-repeat;vertical-align:-.38em;filter:drop-shadow(0 2px 2px #000a)}
 .i3.livre{background-image:var(--i-livre)}.i3.cartes{background-image:var(--i-cartes)}.i3.pack{background-image:var(--i-pack)}.i3.echange{background-image:var(--i-echange)}.i3.boussole{background-image:var(--i-boussole)}.i3.globe{background-image:var(--i-globe)}.i3.parchemin{background-image:var(--i-parchemin)}.i3.engrenage{background-image:var(--i-engrenage)}.i3.or3{background-image:var(--i-piece)}.i3.coffre{background-image:var(--i-coffre)}
@@ -818,7 +832,7 @@ body.album .offre{background:linear-gradient(#241a22,#100c12);border:1px solid #
 <div class="rangee-a"><button id="aventure-a"><i class="i3 boussole" aria-hidden="true"></i>Aventure</button><button id="ligne-a"><i class="i3 globe" aria-hidden="true"></i>En ligne</button><button id="quetes-a"><i class="i3 parchemin" aria-hidden="true"></i>Quêtes<b hidden></b></button></div>
 <nav class="dock" aria-label="Navigation"><button data-aller="cartes"><i class="i3 livre" aria-hidden="true"></i>Cartes</button><button data-aller="paquet"><i class="i3 cartes" aria-hidden="true"></i>Paquet</button><button data-aller="packs"><i class="i3 pack" aria-hidden="true"></i>Packs</button><button data-aller="echange"><i class="i3 echange" aria-hidden="true"></i>Échange</button><button data-aller="boutique"><i class="i3 coffre" aria-hidden="true"></i>Boutique</button></nav></div>
 <button id="roue" aria-label="Paramètres">⚙️</button>
-<dialog id="reglages" aria-labelledby="reg-titre"><i class="i3 engrenage entete-i" aria-hidden="true"></i><h2 id="reg-titre">Paramètres</h2><label style="display:block;margin:4px;padding:8px 12px;background:#2a2028;border-radius:12px"><input type="checkbox" id="sons" checked> Activer les sons</label><button id="regles-btn">Règles du jeu</button><button id="aide">Revoir le tutoriel</button><button id="revoir">Revoir l’histoire</button><button id="guide-btn">Combat guidé</button><button id="compte-btn">☁️ Mon compte</button><p><a class="conf" href="https://debetteloic-max.github.io/braises/confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></p><button class="go" id="reg-fermer">Fermer</button></dialog>
+<dialog id="reglages" aria-labelledby="reg-titre"><i class="i3 engrenage entete-i" aria-hidden="true"></i><h2 id="reg-titre">Paramètres</h2><label style="display:block;margin:4px;padding:8px 12px;background:#2a2028;border-radius:12px"><input type="checkbox" id="sons" checked> Activer les sons</label><label style="display:block;margin:4px;padding:8px 12px;background:#2a2028;border-radius:12px"><input type="checkbox" id="leger"> Effets allégés (si le jeu rame)</label><button id="regles-btn">Règles du jeu</button><button id="aide">Revoir le tutoriel</button><button id="revoir">Revoir l’histoire</button><button id="guide-btn">Combat guidé</button><button id="compte-btn">☁️ Mon compte</button><p><a class="conf" href="https://debetteloic-max.github.io/braises/confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></p><button class="go" id="reg-fermer">Fermer</button></dialog>
 <dialog id="quetes" class="fenetre" aria-labelledby="qu-titre"><i class="i3 parchemin entete-i" aria-hidden="true"></i><h2 id="qu-titre">Quêtes du jour</h2><div></div><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <dialog id="aventure" class="fenetre" aria-label="Aventure"><div></div></dialog>
 <dialog id="enligne" class="fenetre" aria-label="Duel en ligne"><i class="i3 globe entete-i" aria-hidden="true"></i><h2>En ligne</h2><div></div><p class="etat" role="status"></p><button data-l="fermer">Fermer</button></dialog>
@@ -830,7 +844,7 @@ body.album .offre{background:linear-gradient(#241a22,#100c12);border:1px solid #
 <dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><h2 id="rec-titre">Récompenses</h2><p>La première fois que tu atteins un palier :</p><p>🥈 Argent : 300 pièces<br>🥇 Or : 1 pack<br>💎 Diamant : 1 000 pièces<br>🔥 Maître des Braises : 1 carte Mythique</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <div id="tourne" aria-hidden="true"><i class="i3 cartes"></i><b>Tourne ton téléphone</b><span>Braises se joue à la verticale.</span></div><dialog id="regles" aria-labelledby="regles-titre"><h2 id="regles-titre">Règles du jeu</h2><p>Fais tomber les 25 points de vie du héros adverse.</p><ol>
 <li><b>💧 Le mana</b>Tu commences avec 1 mana et tu en gagnes 1 de plus à chaque tour, jusqu’à 10. Il se recharge à chaque tour.</li>
-<li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Si tu as plus de 3 cartes, le premier toucher la fait ressortir et le deuxième la pose. La loupe dorée affiche une carte en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
+<li><b>🪙 Qui commence ?</b>Une pièce décide. Celui qui commence a une carte de moins. Le second reçoit une carte de plus et l’Éclat de Braise, qui donne 1 mana une seule fois.</li><li><b>🐉 L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Si tu as plus de 3 cartes, le premier toucher la fait ressortir et le deuxième la pose. La loupe dorée affiche une carte en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b>⚔️ L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
 <li><b>⏱️ Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
 <li><b>♻️ Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte, ainsi que celles de ton paquet. Un pack coûte 100 pièces.</li>
@@ -936,7 +950,7 @@ function reparer(x){
   j.c=c;j.p=n(j.p,1000);
   for(const k of["paquet","vus","album","mkFait"])if(x[k]!==undefined&&!Array.isArray(x[k]))delete x[k];
   if(x.paquet)x.paquet=x.paquet.filter(ok).slice(0,20);
-  for(const k of["rank","quetes","mk","mkJour","mkAch","gainsLigne","pubs","eloL","duelEnCours"])if(x[k]!==undefined&&!o(x[k]))delete x[k];
+  for(const k of["rank","quetes","mk","mkJour","mkAch","gainsLigne","pubs","eloL","duelEnCours","duelReprise"])if(x[k]!==undefined&&!o(x[k]))delete x[k];
   for(const [k,max] of[["histoire",12],["pity",29],["quotidien",1e14],["rapidV",1e9],["avatar",99]])if(x[k]!==undefined&&n(x[k],-1,max)!==x[k])x[k]=n(x[k],0,max);
   for(const k of["pseudo","photo","mode","diff"])if(x[k]!==undefined&&typeof x[k]!=="string")delete x[k];
   const q=x.quetes;if(q&&!(Array.isArray(q.l)&&q.l.length===3&&q.l.every((e,i)=>o(e)&&Number.isInteger(e.i)&&e.i>=0&&e.i<[2,2,3][i]&&typeof e.v==="number")))delete x.quetes;
@@ -983,7 +997,7 @@ const POUV=[n=>`soigne ton héros de ${n*2}`,n=>`${n} dégât${n>1?"s":""} au h�
 function pouvoirs(k){
   if(MYTH[k])return MYTH[k].p;
   const r=L[k].r,t=P7.indexOf(r),n=[1,1,2,2,2,2,3][t],i=(k*7+(k/12|0))%12;
-  if(t===3)return [[i,n],[12,3]];
+  if(t===3)return [[i,n],[12,A&&A.vieux?3:1]];
   return t>3?[[i,n],[(i+1+k%11)%12,n]]:[[i,n]];
 }
 const texte=k=>pouvoirs(k).map(([i,n])=>POUV[i](n,k)).join(". ");
@@ -992,6 +1006,8 @@ let A=null,choix=null;
 const cout=k=>Math.max(1,Math.min(8,Math.round(L[k].f*.65)));
 const pioche=q=>{if(q.deck.length){const k=q.deck.pop();if(q.main.length<6)q.main.push(k)}else q.pv-=2};
 const melange=a=>a.sort(()=>Math.random()-.5);
+// Celui qui commence a une carte de moins, le second une de plus. vieux : duel contre un téléphone pas encore à jour
+function distribuer(q,commence,vieux){for(let i=0,n=vieux?3:commence?2:4;i<n;i++)pioche(q)}
 function partie(){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
@@ -999,10 +1015,10 @@ function partie(){
   saison();avis="";const rapide=s.mode==="rapide",pr=!rapide&&promo(),g=pr?GARDIENS[rg.tier+1]:null,bot=Math.max(0,rg.elo+Math.round(Math.random()*160-80));
   if(rapide)delete rg.enCours;else rg.enCours={promo:pr,bot};rg.enFeu=mes.filter(k=>L[k].e===0).length>=10;
   A={rapide,diff:rapide?s.diff||"normal":"",q:[joueur(mes),joueur(deckBot(rapide?DIFFS[s.diff||"normal"][1]:pr?rg.tier+1:rg.tier,g?g[1]:null))],fin:"",nom:g?g[0].split(",")[0]:rapide?`Bot ${DIFFS[s.diff||"normal"][0]}`:`Bot (${bot} Elo)`};
-  A.q.forEach(q=>{for(let i=0;i<3;i++)pioche(q)});
+  const premier=Math.random()<.5?0:1;A.q.forEach((q,i)=>distribuer(q,i===premier));
   choix=null;if(g)A.decor=g[1];
   if(!pr){A.perso=Math.random()*BOTS.length|0;A.nom=BOTS[A.perso][0];A.titre=BOTS[A.perso][1]+" · "+(rapide?DIFFS[s.diff||"normal"][0]:bot+" Elo")}
-  const premier=Math.random()<.5?0:1;A.q[1-premier].eclat=true;if(premier===0)debut(0);lancer(premier);
+  A.q[1-premier].eclat=true;if(premier===0)debut(0);lancer(premier);
 }
 function debut(i){const q=A.q[i];q.max=Math.min(10,q.max+1);q.mana=q.max;pioche(q);q.table.forEach(m=>{m.sommeil=false;m.pret=!m.gel;m.gel=false})}
 function jouer(i,n){
@@ -1158,7 +1174,7 @@ function lancer(premier){
   const partieEnCours=A;occupe=true;
   const o=document.createElement("div");o.id="pile-face";o.setAttribute("role","status");
   o.innerHTML=`<div class="piece ${premier?"pile":""}"><div class="face-or" aria-label="Face"></div><div class="pile-or" aria-label="Pile"></div></div><p></p>`;document.body.append(o);
-  setTimeout(()=>{o.querySelector("p").textContent=premier?"PILE : l’adversaire commence. Tu reçois « Éclat de Braise ».":"FACE : tu commences !";son(500)},1500);
+  setTimeout(()=>{o.querySelector("p").textContent=premier?"PILE : l’adversaire commence. Tu reçois une carte de plus et « Éclat de Braise ».":"FACE : tu commences !";son(500)},1500);
   setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;if(premier)ordi();else{A.adv="À toi de jouer";rendre()}},2700);
 }
 function eclat(i){const q=A.q[i];q.eclat=false;q.mana++;son(700)}
@@ -1415,10 +1431,32 @@ function profil(){
   <h2>Titres</h2>${TITRES.map(([t,c,ok])=>{const [a,max,u]=prog[t],fait=Math.min(a,max),o=ok();return `<div class="titre-bloc ${o?"":"verrou"}"><button data-titre="${t}" class="${rg.titre===t?"on":""}" ${o?"":"disabled"}>${o?"":"🔒 "}${t}</button><small>${c}</small><div class="jauge"><i style="width:${(o?max:fait)/max*100}%"></i></div><small>${o?"Débloqué":`${fait}/${max} ${u}`}</small></div>`}).join("")}${retour}`;
 }
 const pseudo=()=>s.pseudo||"Toi";
-function top50(){
-  const l=[...rg.rivaux.map(r=>[r[0],r[1],false]),[`${pseudo()} « ${rg.titre} »`,rg.elo,true]].sort((a,b)=>b[1]-a[1]);
-  return `<div class="alb-tete"><h2>Classement Top 50</h2>${retour}</div><ol class="top">${l.map(([n,e,moi_])=>`<li class="${moi_?"moi":""}"><span>${n}</span>${badge(e)}<b>${e}</b></li>`).join("")}</ol>${retour}`;
+var topVue="ligne",topLigne=null;
+async function chargerTop(){
+  if(topLigne&&(topLigne.charge||Date.now()-topLigne.t<6e4))return;
+  topLigne={...topLigne,charge:true,t:Date.now()};
+  try{
+    const {uid,base}=await connecter(),x=await delai(base.ref("joueurs").orderByChild("elo").limitToLast(50).get()),l=[];
+    x.forEach(y=>{const v=y.val()||{};l.unshift({moi:y.key===uid,nom:nettoyer(String(v.nom||""))||"Joueur",elo:Number(v.elo)|0,v:v.v|0,d:v.d|0,vip:v.vip===true})});
+    topLigne={t:Date.now(),l};
+  }catch(e){console.warn(e);topLigne={t:0,erreur:true}}
+  if(ecran==="top"&&topVue==="ligne"&&!A)rendre();
 }
+function top50(){
+  const onglets_=`<div class="modes" role="group" aria-label="Classement">${[["ligne","Joueurs en ligne"],["arene","Rivaux de l’Arène"]].map(([v,n])=>`<button data-top="${v}" class="${topVue===v?"on":""}" aria-pressed="${topVue===v}">${n}</button>`).join("")}</div>`;
+  let corps;
+  if(topVue==="ligne"){
+    const x=topLigne;if(!x||!x.erreur)chargerTop();
+    corps=!x||x.charge&&!x.l?"<p>Chargement…</p>":x.erreur?'<p>Classement inaccessible. Vérifie ta connexion internet.</p><button class="go" data-top="recharger">Réessayer</button>':
+      (x.l.length?`<ol class="top">${x.l.map(j=>`<li class="${j.moi?"moi":""}"><span>${j.vip?"👑 ":""}${mkTexte(j.nom)} <small>${j.v} V · ${j.d} D</small></span><b>${j.elo}</b></li>`).join("")}</ol>`:"<p>Personne n’est encore classé.</p>")+
+      (x.l.some(j=>j.moi)?"":"<p><small>Tu n’es pas encore dans ce classement : joue un duel classé En ligne.</small></p>");
+  }else{
+    const l=[...rg.rivaux.map(y=>[y[0],y[1],false]),[`${pseudo()} « ${rg.titre} »`,rg.elo,true]].sort((a,b)=>b[1]-a[1]);
+    corps=`<p><small>Ces rivaux sont joués par l’ordinateur. Ton rang : <b>${l.findIndex(y=>y[2])+1}</b> sur 50.</small></p><ol class="top">${l.map(([n,e,moi_])=>`<li class="${moi_?"moi":""}"><span>${n}</span>${badge(e)}<b>${e}</b></li>`).join("")}</ol>`;
+  }
+  return `<div class="alb-tete"><h2>Classement</h2>${onglets_}${retour}</div>${corps}${retour}`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-top]");if(!b)return;ev.stopPropagation();clic();if(b.dataset.top==="recharger")topLigne=null;else topVue=b.dataset.top;rendre()},true);
 function classer(gagne){
   const c=rg.enCours;if(!c)return"";delete rg.enCours;
   const avant=rg.elo,placement=rg.jeux<5;rg.jeux++;rg.serie=gagne?rg.serie+1:0;
@@ -1529,7 +1567,7 @@ document.addEventListener("change",ev=>{
 });
 // Or des duels en ligne : pas pour un match trop court (anti-triche), 10 matchs payés par jour au maximum
 function payerLigne(){
-  if(!A||!A.ligne||!A.fin||A.paye)return;A.paye=true;
+  if(!A||!A.ligne||!A.fin||A.paye)return;A.paye=true;delete s.duelReprise;
   const gagne=A.fin.startsWith("Victoire"),j=new Date().toLocaleDateString("fr-CA");
   if(!s.gainsLigne||s.gainsLigne.jour!==j)s.gainsLigne={jour:j,n:0};
   if((!gagne&&A.raison)||Math.max(A.q[0].max,A.q[1].max)<5||s.gainsLigne.n>=10)return;
@@ -1831,7 +1869,7 @@ function quetes(){
   return s.quetes;
 }
 function infoQuete(x){return catalogue()[x][quetes().l[x].i]}
-function suivre(ev,n=1){quetes().l.forEach((e,x)=>{const [type,but]=infoQuete(x);if(type===ev)e.v=Math.min(but,e.v+n)})}
+function suivre(ev,n=1){if(rejeu)return;quetes().l.forEach((e,x)=>{const [type,but]=infoQuete(x);if(type===ev)e.v=Math.min(but,e.v+n)})}
 function prixQuete(r){return r.or?`🪙 ${r.or}`:`🎴 ${PACKS[r.pack].n}`}
 function majQuetes(){
   const d=quetes(),n=d.l.filter((e,x)=>!e.pris&&e.v>=infoQuete(x)[1]).length+(!d.bonus&&d.l.every(e=>e.pris)?1:0),b=document.querySelector("#quetes-a b");
@@ -1864,10 +1902,10 @@ function chapitres(){return [
  {bot:1,pv:26,niv:1,diff:"normal",titre:"Le lac gelé",texte:"Lyra lit l’avenir dans la glace. « Je t’ai déjà vu perdre ici. Prouve-moi que la glace se trompe. »",prix:{pack:"sup"}},
  {bot:8,pv:36,niv:1,diff:"normal",titre:"Le marché de minuit",texte:"Vespera vend des cartes à ceux qui survivent à son jeu. Aux autres, elle prend leur ombre.",prix:{or:250}},
  {bot:5,pv:27,niv:1,diff:"normal",titre:"La fournaise",texte:"Au pied du volcan, Ignis attend, champion invaincu depuis trois saisons. Le sol tremble quand il pose une créature.",prix:{or:300}},
- {bot:7,pv:42,niv:1,diff:"difficile",titre:"Le nid",texte:"Drakon règne sur les hauteurs. Ses dragons n’ont jamais laissé passer personne vers le Colisée.",prix:{pack:"sup"}},
- {bot:6,pv:50,niv:1,diff:"difficile",titre:"Le songe",texte:"Tu t’endors aux portes du Colisée. Astrid, Reine des Songes, t’y attend. Si tu perds, tu ne te réveilleras pas avec tes souvenirs.",prix:{or:400}},
- {bot:9,pv:40,niv:1,diff:"difficile",titre:"La porte d’obsidienne",texte:"Goliath est la porte. Un Titan de pierre noire, taillé pour arrêter les meilleurs invocateurs.",prix:{pack:"roy"}},
- {bot:2,pv:26,niv:2,diff:"difficile",titre:"Le Trône des Cendres",texte:"Malakor a réveillé l’ombre des anciens Titans. S’il gagne, les Braises s’éteindront et le monde avec elles. C’est ton dernier duel.",prix:{mythique:true,or:500}}]}
+ {bot:7,pv:30,niv:1,diff:"difficile",titre:"Le nid",texte:"Drakon règne sur les hauteurs. Ses dragons n’ont jamais laissé passer personne vers le Colisée.",prix:{pack:"sup"}},
+ {bot:6,pv:48,niv:1,diff:"difficile",titre:"Le songe",texte:"Tu t’endors aux portes du Colisée. Astrid, Reine des Songes, t’y attend. Si tu perds, tu ne te réveilleras pas avec tes souvenirs.",prix:{or:400}},
+ {bot:9,pv:26,niv:1,diff:"difficile",titre:"La porte d’obsidienne",texte:"Goliath est la porte. Un Titan de pierre noire, taillé pour arrêter les meilleurs invocateurs.",prix:{pack:"roy"}},
+ {bot:2,pv:22,niv:2,diff:"difficile",titre:"Le Trône des Cendres",texte:"Malakor a réveillé l’ombre des anciens Titans. S’il gagne, les Braises s’éteindront et le monde avec elles. C’est ton dernier duel.",prix:{mythique:true,or:500}}]}
 function prixChapitre(r){return r.mythique?"💎 1 carte Mythique + 🪙 "+r.or:r.or?"🪙 "+r.or:"🎴 "+PACKS[r.pack].n}
 // Pièces pour un chapitre déjà gagné, selon sa difficulté
 function orRejoue(c){return {facile:30,normal:60,difficile:100}[c.diff]}
@@ -1892,7 +1930,7 @@ function lancerChapitre(n){
   s.mode="rapide";s.diff=c.diff;partie();s.mode=mode;s.diff=diff;
   const d=deckBot(c.niv,b[3]).sort(()=>Math.random()-.5),o=A.q[1];
   Object.assign(o,{elem:d.reduce((t,k)=>(t[L[k].e]++,t),[0,0,0,0,0,0]),pv:c.pv,pvMax:c.pv,main:[],deck:d});
-  for(let i=0;i<3;i++)pioche(o);
+  distribuer(o,!o.eclat);
   Object.assign(A,{chap:n,perso:c.bot,nom:b[0],titre:`${b[1]} · Chapitre ${n+1}`});
   rendre();
 }
@@ -2232,7 +2270,7 @@ const menuL=()=>{const e=s.eloL;boiteL().querySelector("div").innerHTML=`${pseud
 function monProfil(uid){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
-  return{uid,nom:pseudo(),vip:!!s.vip,av:BOTS[s.avatar]?s.avatar:0,deck:melange(mes)};
+  return{uid,nom:pseudo(),vip:!!s.vip,av:(BOTS[s.avatar]?s.avatar:0)+BOTS.length,deck:melange(mes)};
 }
 async function creerPartie(){
   etatL("Connexion…");
@@ -2240,7 +2278,7 @@ async function creerPartie(){
   const code=Array.from({length:5},()=>lettres[Math.random()*lettres.length|0]).join(""),ref=base.ref("parties/"+code);
   const r=await delai(ref.transaction(v=>v?undefined:{h:monProfil(uid),graine:Math.random()*1e9|0,premier:Math.random()<.5?0:1,t:Date.now()}));
   if(!r.committed)return creerPartie();
-  salon={ref,code,role:"h",base};ref.onDisconnect().remove();
+  salon={ref,code,role:"h",base,uid};ref.onDisconnect().remove();
   boiteL().querySelector("div").innerHTML=`<p>Envoie ce code à ton ami :</p><p class="code">${code}</p><p>En attente de ton adversaire… Garde cette fenêtre ouverte.</p>`;etatL("");
   const moi_=salon;
   ref.on("value",v=>{const d=v.val();if(salon===moi_&&d&&d.g&&!moi_.lance)demarrerDuel(d)});
@@ -2256,34 +2294,73 @@ async function rejoindrePartie(code){
   if(Date.now()-d.t>36e5)return etatL("Ce code a expiré. Demande-en un nouveau.");
   const r=await delai(ref.child("g").transaction(v=>v?undefined:monProfil(uid)));
   if(!r.committed)return etatL("Cette partie est déjà complète.");
-  salon={ref,code,role:"g",base};
+  salon={ref,code,role:"g",base,uid};
   demarrerDuel((await delai(ref.get())).val());
 }
-function demarrerDuel(d){
+function demarrerDuel(d,reprise){
   const S=salon;S.lance=true;if(S.attente)libererFile(S);S.ref.onDisconnect().cancel();
   const moi_=d[S.role],lui=d[S.role==="h"?"g":"h"];
   const propre=x=>Array.isArray(x.deck)&&x.deck.length===20&&x.deck.every(k=>Number.isInteger(k)&&L[k]);
   if(!propre(moi_)||!propre(lui)){quitterDuel();ouvrirLigne();return etatL("Les données de la partie ne sont pas valides.")}
   const joueur=x=>({elem:x.deck.reduce((t,k)=>(t[L[k].e]++,t),[0,0,0,0,0,0]),pv:25,mana:0,max:0,main:[],table:[],deck:[...x.deck]});
-  const jeCommence=(d.premier===0)===(S.role==="h"),av=BOTS[lui.av]?lui.av:0;
+  const jeCommence=(d.premier===0)===(S.role==="h"),aJour=x=>Number.isInteger(x.av)&&x.av>=BOTS.length,vieux=!(aJour(moi_)&&aJour(lui)),av=Number.isInteger(lui.av)&&lui.av>=0?lui.av%BOTS.length:0;
   boiteL().close();montrerAccueil(false);vue="arene";ecran="";choix=null;occupe=false;
-  A={rapide:true,ligne:true,classe:!!d.classe,fin:"",nom:nettoyer(String(lui.nom))||"Adversaire",titre:d.classe?"Duel classé":"Duel entre amis",perso:av,vip:lui.vip===true,graine:d.graine|0,k:0,tour:jeCommence?0:1,q:[joueur(moi_),joueur(lui)]};
-  A.q.forEach(q=>{for(let i=0;i<3;i++)pioche(q)});
+  A={rapide:true,ligne:true,vieux,classe:!!d.classe,fin:"",nom:nettoyer(String(lui.nom))||"Adversaire",titre:d.classe?"Duel classé":"Duel entre amis",perso:av,vip:lui.vip===true,graine:d.graine|0,k:0,tour:jeCommence?0:1,q:[joueur(moi_),joueur(lui)]};
+  A.q.forEach((q,i)=>distribuer(q,(i===0)===jeCommence,vieux));
   A.q[jeCommence?1:0].eclat=true;debut(A.tour);
   if(d.classe)suivreResultat(A,S,Number(lui.elo)||1000);
-  A.adv=jeCommence?"Tu commences !":`${A.nom} commence`;rendre();
+  A.adv=jeCommence?"Tu commences !":`${A.nom} commence`;
+  if(reprise)rejouerDuel(S,d,reprise);
+  if(!A.fin){s.duelReprise={code:S.code,role:S.role,uid:S.uid||"",t:Date.now()};garder()}
+  rendre();
   const partie_=A,autre=S.role==="h"?"g":"h";
   S.chaine=Promise.resolve();
-  S.ref.child("coups").on("child_added",v=>{const c=v.val();if(salon===S&&A===partie_&&c&&c.r!==S.role)enfiler(1,c)});
+  S.ref.child("coups").on("child_added",v=>{const c=v.val();if(salon===S&&A===partie_&&c&&c.r!==S.role&&!(S.vus&&S.vus.has(v.key)))enfiler(1,c)});
   const presence=S.base.ref(".info/connected");
   S.presence=presence;lancerChrono(S,partie_);
   presence.on("value",v=>{S.enLigne=!!v.val();if(!v.val()||salon!==S)return;const moi2=S.ref.child("parti/"+S.role);moi2.onDisconnect().set(true);moi2.set(false)});
   S.ref.child("parti/"+autre).on("value",v=>{
-    clearTimeout(S.absent);if(salon!==S||A!==partie_||A.fin||!v.val())return;
-    A.adv=`${A.nom} a perdu la connexion…`;rendre();
-    S.absent=setTimeout(()=>{if(salon===S&&A===partie_&&!A.fin){S.ref.child("forfait").set(autre);A.fin="Victoire !";A.raison="adversaire déconnecté";rendre()}},45000);
+    clearTimeout(S.absent);if(salon!==S||A!==partie_||A.fin)return;
+    if(!v.val()){if(S.coupure){S.coupure=false;A.adv=`${A.nom} est de retour !`;rendre()}return}
+    S.coupure=true;A.adv=`${A.nom} a perdu la connexion. Il a 1 minute pour revenir.`;rendre();
+    S.absent=setTimeout(()=>{if(salon===S&&A===partie_&&!A.fin){S.ref.child("forfait").set(autre);A.fin="Victoire !";A.raison="adversaire déconnecté";rendre()}},60000);
   });
   S.ref.child("forfait").on("value",v=>{if(salon===S&&A===partie_&&!A.fin&&v.val()===S.role){A.fin="Défaite.";A.raison="tu es resté trop longtemps sans jouer ou sans connexion";rendre()}});
+}
+// Reprise : le serveur garde la graine et tous les coups, on les rejoue d'un trait pour retrouver le duel tel qu'il était
+var rejeu=false,repriseEnCours=null;
+// Les clés Firebase commencent par l'heure du coup (48 bits, 8 caractères)
+function heureCle(k){const x="-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";let t=0;for(const c of k.slice(0,8))t=t*64+x.indexOf(c);return t}
+function rejouerDuel(S,d,coups){
+  S.vus=new Set(coups.map(([k])=>k));let debutTour=d.t;rejeu=true;
+  try{for(const [cle,c] of coups){
+    if(A.fin||!c)break;
+    const i=c.r===S.role?0:1,n=A.k++,q_=A.q[i];
+    if(c.t==="m"&&q_.main[c.n]!==undefined)avecHasard(n,()=>jouer(i,c.n));
+    if(c.t==="a")attaque(i,c.n,c.c);
+    if(c.t==="e"&&q_.eclat){q_.eclat=false;q_.mana++}
+    if(c.t==="f"){A.tour=1-i;A.tours=(A.tours||0)+1;debut(A.tour);verifie();debutTour=heureCle(cle)}
+    if(c.t==="q"){A.fin=i?"Victoire !":"Défaite.";A.raison=i?"ton adversaire a abandonné":""}
+  }}finally{rejeu=false}
+  A.q.forEach(q_=>q_.table.forEach(m=>m.vu=m.pv));
+  S.ecoule=Math.max(0,(S.maintenant-debutTour)/1000);
+  A.adv=A.tour?`Duel repris ! Tour de ${A.nom}`:"Duel repris ! À toi de jouer";
+}
+async function tenterReprise(){
+  const x=s.duelReprise,oublier=()=>{if(s.duelReprise===x){delete s.duelReprise;garder()}};
+  if(!x)return;if(!x.code||Date.now()-x.t>36e5)return oublier();
+  for(let essai=0;essai<6;essai++){
+    try{
+      const {uid,base}=await connecter(),ref=base.ref("parties/"+x.code),d=(await delai(ref.get())).val();
+      if(s.duelReprise!==x)return;
+      if(salon||A||!d||!d.h||!d.g||!d[x.role]||d[x.role].uid!==uid||d.forfait===x.role)return oublier();
+      const maintenant=await heureServeur(base);
+      if(salon||A)return oublier();
+      document.getElementById("intro")?.remove();document.querySelectorAll("dialog[open]").forEach(f=>f.close());document.getElementById("fete")?.remove();
+      salon={ref,code:x.code,role:x.role,base,uid,maintenant};
+      return demarrerDuel(d,Object.entries(d.coups||{}).sort((a,b)=>a[0]<b[0]?-1:1));
+    }catch(e){console.warn(e);await pause(4000)}
+  }
 }
 // Chrono des duels en ligne : au bout de TOUR_MAX secondes, le tour se termine tout seul.
 // Si le téléphone adverse ne répond plus du tout, il perd après TOUR_MAX + TOUR_MARGE secondes.
@@ -2298,7 +2375,7 @@ function lancerChrono(S,partie_){
   S.chrono=setInterval(()=>{
     if(salon!==S||A!==partie_||A.fin)return clearInterval(S.chrono);
     const t=Date.now(),passe=(t-avant)/1000;avant=t;
-    if(tour!==(A.tours||0)){tour=A.tours||0;A.ecoule=0;dessinerChrono();return}
+    if(tour!==(A.tours||0)){tour=A.tours||0;A.ecoule=S.ecoule||0;S.ecoule=0;dessinerChrono();return}
     // Pour l'adversaire : ni coupure de réseau ni téléphone en veille ne doivent compter contre lui
     if(A.tour===0)A.ecoule+=passe;else if(S.enLigne)A.ecoule+=Math.min(passe,1.5);
     dessinerChrono();
@@ -2332,7 +2409,7 @@ function jouerCoup(c){
   salon.ref.child("coups").push({...c,r:salon.role});enfiler(0,c);
 }
 function quitterDuel(){
-  const S=salon;salon=null;recherche++;
+  const S=salon;salon=null;recherche++;delete s.duelReprise;garder();
   if(S&&S.attente)libererFile(S);
   if(S){clearTimeout(S.absent);clearInterval(S.chrono);["coups","g","go","forfait","parti/h","parti/g"].forEach(c=>S.ref.child(c).off());S.ref.off();if(S.presence)S.presence.off();
     S.ref.child("parti/"+S.role).onDisconnect().cancel();setTimeout(()=>S.ref.remove().catch(()=>{}),S.lance?20000:0)}
@@ -2363,6 +2440,7 @@ function reglerElo(){
 }
 async function majElo(){
   try{
+    if(repriseEnCours)await repriseEnCours;if(salon)return;
     const {uid,base}=await connecter();
     if(s.duelEnCours&&!(A&&A.ligne))await reglerElo();
     s.eloL=await lireElo(base,uid);garder();
@@ -2395,6 +2473,7 @@ async function chercherAdversaire(){
   vueRecherche("Recherche d’un adversaire… Garde cette fenêtre ouverte.");
   const chrono=setInterval(()=>{const c=document.getElementById("chrono");if(annule()||!c)return clearInterval(chrono);c.textContent=Math.round((Date.now()-debut_)/1000)+" s"},1000);
   const {uid,base}=await connecter();
+  if(repriseEnCours)await repriseEnCours;if(salon)return;
   if(s.duelEnCours)await reglerElo();
   const mienElo=await lireElo(base,uid);s.eloL=mienElo;garder();
   const file=base.ref("attente"),lettres="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -2914,6 +2993,23 @@ function eclairAccueil(){
 // Secours : si le navigateur bloque le son au chargement, le premier contact avec l'écran le débloque
 ["touchstart","pointerdown","touchend","pointerup","click","keydown"].forEach(t=>addEventListener(t,()=>{if(s.sons!==false&&(!audio||audio.state!=="running"))ambiance()},{capture:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{ambiance();if(!audio)return;if(document.hidden)setTimeout(()=>{if(document.hidden)audio.suspend()},400);else if(s.sons!==false)audio.resume().then(ambiance,()=>{})});
+// Effets allégés : au choix dans les Paramètres, ou tout seuls si le téléphone ne suit pas
+const caseLeger=document.getElementById("leger"),majLeger=()=>{const l=!!s.leger;document.body.classList.toggle("leger",l);caseLeger.checked=l};majLeger();
+caseLeger.addEventListener("change",()=>{s.leger=caseLeger.checked;s.legerChoisi=true;majLeger();garder();clic()});
+(function mesurer(){
+  let lents=0,mesures=0;
+  const tour=()=>{
+    if(s.leger||s.legerChoisi||mesures>=12)return;
+    if(document.hidden||occupe||document.querySelector("dialog[open],#intro,#fete,#pile-face,.fin"))return void setTimeout(tour,2500);
+    let n=0;const t=performance.now();
+    requestAnimationFrame(function image(x){n++;if(x-t<1500)return void requestAnimationFrame(image);
+      const ips=n/((performance.now()-t)/1000);mesures++;lents=!document.hidden&&ips<35?lents+1:0;
+      if(lents>=3){s.leger=true;majLeger();garder();return}
+      setTimeout(tour,2500)});
+  };
+  setTimeout(tour,5000);
+})();
 ambPret=true;ambiance();
 majAccueil();
+if(s.duelReprise)repriseEnCours=tenterReprise().finally(()=>{repriseEnCours=null});
 </script></body></html>
