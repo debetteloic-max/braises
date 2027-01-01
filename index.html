@@ -726,6 +726,7 @@ body.leger::before,body.leger::after,body.leger :is(.logo,.c.k::before,.ban::aft
 body.leger .c.k::before,body.leger .duel .main .c.k::before,body.leger.duel .main .c.k::before{display:none!important}
 body.leger :is(.i3,.ico,.grimoire){filter:none!important}
 @media(prefers-reduced-motion:reduce){.m.pret::before,.duel .main .c.k::before{animation:none!important}}
+#reprendre{text-align:center}#reprendre button{display:block;width:100%;margin:8px 0 0;border-radius:12px}
 /* icônes en relief : <i class="i3 nom"> */
 .i3{display:inline-block;flex:none;width:1.5em;height:1.5em;background:center/contain no-repeat;vertical-align:-.38em;filter:drop-shadow(0 2px 2px #000a)}
 .i3.livre{background-image:var(--i-livre)}.i3.cartes{background-image:var(--i-cartes)}.i3.pack{background-image:var(--i-pack)}.i3.echange{background-image:var(--i-echange)}.i3.boussole{background-image:var(--i-boussole)}.i3.globe{background-image:var(--i-globe)}.i3.parchemin{background-image:var(--i-parchemin)}.i3.engrenage{background-image:var(--i-engrenage)}.i3.or3{background-image:var(--i-piece)}.i3.coffre{background-image:var(--i-coffre)}
@@ -1008,6 +1009,37 @@ const pioche=q=>{if(q.deck.length){const k=q.deck.pop();if(q.main.length<6)q.mai
 const melange=a=>a.sort(()=>Math.random()-.5);
 // Celui qui commence a une carte de moins, le second une de plus. vieux : duel contre un téléphone pas encore à jour
 function distribuer(q,commence,vieux){for(let i=0,n=vieux?3:commence?2:4;i<n;i++)pioche(q)}
+// Combat en cours contre l'ordinateur, gardé à part de la sauvegarde
+var combatGarde=null,combatPret=false;
+function lireCombat(){
+  try{
+    const x=JSON.parse(localStorage.getItem("braises_combat")),a=x&&x.A,ok=k=>Number.isInteger(k)&&!!L[k];
+    if(!a||Date.now()-x.t>864e5||s.duelReprise||a.fin||a.ligne||!Array.isArray(a.q)||a.q.length!==2)return null;
+    if(!a.q.every(q=>Number.isFinite(q.pv)&&Number.isFinite(q.mana)&&Number.isFinite(q.max)&&Array.isArray(q.elem)&&q.main.every(ok)&&q.deck.every(ok)&&q.table.every(m=>ok(m.k)&&Number.isFinite(m.pv)&&Number.isFinite(m.atk))))return null;
+    return !a.rapide&&!rg.enCours?null:a;
+  }catch(e){return null}
+}
+function noterCombat(){
+  if(!combatPret||window.gel)return;
+  try{
+    if(A&&!A.ligne&&A.guide===undefined&&!A.fin){if(!occupe||A.pile!==undefined)localStorage.setItem("braises_combat",JSON.stringify({t:Date.now(),A}))}
+    else localStorage.removeItem("braises_combat");
+  }catch(e){}
+}
+function proposerCombat(){
+  const a=combatGarde;combatGarde=null;
+  if(!a||A){combatPret=true;return}
+  const f=document.createElement("dialog");f.id="reprendre";f.className="fenetre";f.setAttribute("aria-label","Combat en cours");
+  f.innerHTML=`<i class="i3 boussole entete-i" aria-hidden="true"></i><h2>Combat en cours</h2><p>Ton combat contre <b>${a.nom}</b> t’attend${a.chap!==undefined?` (Aventure, chapitre ${a.chap+1})`:a.rapide?"":" (Arène classée)"}.</p><p>${Math.max(0,a.q[0].pv)} points de vie contre ${Math.max(0,a.q[1].pv)}.</p><button class="go" data-rep="oui">Reprendre</button><button data-rep="non">Abandonner${a.rapide?"":" (défaite)"}</button>`;
+  f.addEventListener("cancel",ev=>ev.preventDefault());
+  f.addEventListener("click",ev=>{
+    const b=ev.target.closest("[data-rep]");if(!b)return;ev.stopPropagation();f.close();f.remove();combatPret=true;
+    if(salon||A){if(!a.rapide&&rg.enCours&&!(A&&!A.rapide))classer(false);return}
+    if(b.dataset.rep==="non"){if(!a.rapide)classer(false);rendre();return}
+    montrerAccueil(false);vue="arene";ecran="";choix=null;A=a;const pile=A.pile;delete A.pile;A.sur=false;if(!pile)A.adv="Combat repris ! À toi de jouer";rendre();if(pile)ordi();
+  });
+  document.body.append(f);f.showModal();
+}
 function partie(){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
@@ -1171,11 +1203,11 @@ function heros(i){
 const vides=q=>`<span class="vide"></span>`.repeat(Math.max(0,4-q.table.length));
 const PIECE=face=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#e9b949" stroke="#6b4108" stroke-width="2"/><circle cx="50" cy="50" r="40" fill="${face?"#b7791f":"#17101f"}" stroke="#fff1b0" stroke-width="1.5" stroke-dasharray="2 3"/>${face?'<path d="M50 14C54 28 70 32 66 48C64 57 58 62 50 62C41 62 34 56 35 46C36 40 42 38 44 30C48 37 46 43 50 44C55 39 47 27 50 14Z" fill="#ff5a1f" stroke="#fff1b0"/><text x="50" y="79" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="14" fill="#fff4c2">BRAISES</text>':'<g stroke="#ffd95a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M28 24L68 68M72 24L32 68"/><path d="M58 74L74 58M42 74L26 58" /><path d="M68 68L76 76M32 68L24 76"/></g>'}</svg>`;
 function lancer(premier){
-  const partieEnCours=A;occupe=true;
+  const partieEnCours=A;occupe=true;A.pile=premier;
   const o=document.createElement("div");o.id="pile-face";o.setAttribute("role","status");
   o.innerHTML=`<div class="piece ${premier?"pile":""}"><div class="face-or" aria-label="Face"></div><div class="pile-or" aria-label="Pile"></div></div><p></p>`;document.body.append(o);
   setTimeout(()=>{o.querySelector("p").textContent=premier?"PILE : l’adversaire commence. Tu reçois une carte de plus et « Éclat de Braise ».":"FACE : tu commences !";son(500)},1500);
-  setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;if(premier)ordi();else{A.adv="À toi de jouer";rendre()}},2700);
+  setTimeout(()=>{o.remove();occupe=false;if(A!==partieEnCours)return;delete A.pile;if(premier)ordi();else{A.adv="À toi de jouer";rendre()}},2700);
 }
 function eclat(i){const q=A.q[i];q.eclat=false;q.mana++;son(700)}
 // Main serrée (plus de 3 cartes) : un toucher fait ressortir la carte, un second la joue. À la souris, le survol suffit.
@@ -1449,7 +1481,7 @@ function top50(){
     const x=topLigne;if(!x||!x.erreur)chargerTop();
     corps=!x||x.charge&&!x.l?"<p>Chargement…</p>":x.erreur?'<p>Classement inaccessible. Vérifie ta connexion internet.</p><button class="go" data-top="recharger">Réessayer</button>':
       (x.l.length?`<ol class="top">${x.l.map(j=>`<li class="${j.moi?"moi":""}"><span>${j.vip?"👑 ":""}${mkTexte(j.nom)} <small>${j.v} V · ${j.d} D</small></span><b>${j.elo}</b></li>`).join("")}</ol>`:"<p>Personne n’est encore classé.</p>")+
-      (x.l.some(j=>j.moi)?"":"<p><small>Tu n’es pas encore dans ce classement : joue un duel classé En ligne.</small></p>");
+      (x.l.some(j=>j.moi)?"":`<p><small>${s.pseudo&&x.l.some(j=>j.nom===nettoyer(s.pseudo))?"Le score à ton nom vient d’un ancien compte ou d’un autre appareil. Ton compte actuel n’a pas encore joué de duel classé.":"Tu n’es pas encore dans ce classement : joue un duel classé En ligne."}</small></p>`);
   }else{
     const l=[...rg.rivaux.map(y=>[y[0],y[1],false]),[`${pseudo()} « ${rg.titre} »`,rg.elo,true]].sort((a,b)=>b[1]-a[1]);
     corps=`<p><small>Ces rivaux sont joués par l’ordinateur. Ton rang : <b>${l.findIndex(y=>y[2])+1}</b> sur 50.</small></p><ol class="top">${l.map(([n,e,moi_])=>`<li class="${moi_?"moi":""}"><span>${n}</span>${badge(e)}<b>${e}</b></li>`).join("")}</ol>`;
@@ -1599,7 +1631,7 @@ function rendre(){
   document.querySelectorAll(".puces").forEach((e,i)=>e.scrollLeft=defil[i]||0);
   const duel=vue==="arene"&&!!A;document.body.classList.toggle("duel",duel);if(duel)scrollTo(0,0);
   ambiance();
-  sauverLocal()
+  sauverLocal();noterCombat()
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b||occupe)return;const d=b.dataset,t=document.getElementById("saisie")?.value||"";
@@ -1658,7 +1690,8 @@ function fermer(){boite.hidden=true;s.tuto=true;rendre();demanderPseudo()}
 suite.addEventListener("click",ev=>{ev.stopPropagation();if(++etape<T.length)montrer();else fermer()});
 passer.addEventListener("click",ev=>{ev.stopPropagation();fermer()});
 document.getElementById("aide").addEventListener("click",ev=>{ev.stopPropagation();etape=0;document.getElementById("reglages").close();montrer()});
-if(rg.enCours)classer(false);
+combatGarde=lireCombat();
+if(rg.enCours&&!(combatGarde&&!combatGarde.rapide))classer(false);
 saison();rendre();
 document.getElementById("pub").addEventListener("cancel",ev=>ev.preventDefault());
 if(!s.vipRemis){s.vip=false;s.vipRemis=true;rendre()}
@@ -2552,6 +2585,8 @@ async function envoyer(force){
   const texte=texteLocal(),e=empreinte(texte);
   if(!force&&e===y.h)return;
   envoi=true;
+  // notés avant l’envoi : si l’appli se ferme avant la réponse, on reconnaîtra notre propre sauvegarde
+  ecrireSync({...y,envois:[...(y.envois||[]),e].slice(-6)});
   try{
     const {base}=await connecter();
     const r=await delai(base.ref("sauvegardes/"+u.uid).transaction(v=>v&&v.rev>y.rev?undefined:{d:texte,rev:(v?v.rev:0)+1,t:Date.now()}));
@@ -2561,6 +2596,11 @@ async function envoyer(force){
 }
 // Compare ce téléphone avec la sauvegarde en ligne, et demande en cas de doute
 function sansQuetes(t){const c=JSON.parse(t);delete c.quetes;return JSON.stringify(c)}
+// Mêmes cartes, même or, même avancée : inutile de demander au joueur de choisir
+function memeProgression(d){
+  try{const a=JSON.parse(d),c=x=>JSON.stringify(Object.entries(x.j[0].c).filter(([,n])=>n>0).sort((m,n)=>m[0]-n[0])),l=x=>[...(x||[])].sort().join();
+    return a.j[0].p===moi.p&&c(a)===c(s)&&(a.histoire||0)===(s.histoire||0)&&l(a.album)===l(s.album)}catch(e){return false}
+}
 async function comparer(){
   const u=compteGoogle();if(!u)return;
   const {base}=await connecter(),cloud=(await delai(base.ref("sauvegardes/"+u.uid).get())).val(),y=lireSync();
@@ -2568,6 +2608,8 @@ async function comparer(){
   if(!cloud){ecrireSync({uid:u.uid,rev:0,h:""});return envoyer(true)}
   if(cloud.d===texte){ecrireSync({uid:u.uid,rev:cloud.rev,h:e});return}
   if(connu&&cloud.rev<=y.rev)return envoyer();
+  if(connu&&(y.envois||[]).includes(empreinte(cloud.d))){ecrireSync({uid:u.uid,rev:cloud.rev,h:empreinte(cloud.d)});return envoyer()}
+  if(connu&&memeProgression(cloud.d)){ecrireSync({uid:u.uid,rev:cloud.rev,h:""});return envoyer(true)}
   if(connu&&(y.h===e||y.h===empreinte(texteDepart)&&sansQuetes(texte)===sansQuetes(texteDepart)))return chargerSauvegarde(cloud);
   choixEnAttente=cloud;
   if(!boiteC().open)boiteC().showModal();
@@ -2629,7 +2671,7 @@ function supprimerCompte(){
     await base.ref("attente").transaction(v=>v&&v.uid===uid?null:v).catch(()=>{});
     await u.delete().catch(e=>{if(u.isAnonymous)return auth.signOut();throw e});
     ecrireSync(null);serveur=null;delete s.eloL;
-    if(aussiTel){window.gel=true;localStorage.removeItem("braises2");localStorage.removeItem("braises2_secours");location.reload();return}
+    if(aussiTel){window.gel=true;localStorage.removeItem("braises2");localStorage.removeItem("braises2_secours");localStorage.removeItem("braises_combat");location.reload();return}
     garder();zoneC().innerHTML=`<p><b>Ton compte est supprimé.</b></p><p>Ta progression reste sur ce téléphone.</p>`;etatC("");
   }).catch(e=>{console.warn(e);menuC();etatC(String(e&&e.code).includes("user-mismatch")?"Choisis le même compte Google que celui connecté.":expliquerGoogle(e))})
     .finally(()=>suppression=false);
@@ -2637,7 +2679,7 @@ function supprimerCompte(){
 function seConnecterGoogle(){
   const auth=firebase.auth(),f=new firebase.auth.GoogleAuthProvider();f.setCustomParameters({prompt:"select_account"});
   const u=auth.currentUser;
-  const deja=async(e,c)=>{if(e.code==="auth/credential-already-in-use"&&(e.credential||c)){await libererPseudo(firebase.database());return auth.signInWithCredential(e.credential||c)}throw e};
+  const deja=async(e,c)=>{if(e.code==="auth/credential-already-in-use"&&(e.credential||c)){await libererPseudo(firebase.database());await delai(firebase.database().ref("joueurs/"+u.uid).remove()).catch(x=>console.warn(x));return auth.signInWithCredential(e.credential||c)}throw e};
   const pr=pluginG()?preuveAppli().then(c=>u&&u.isAnonymous?u.linkWithCredential(c).catch(e=>deja(e,c)):auth.signInWithCredential(c))
     :u&&u.isAnonymous?u.linkWithPopup(f).catch(e=>deja(e)):auth.signInWithPopup(f);
   etatC("Connexion…");
@@ -3011,5 +3053,6 @@ caseLeger.addEventListener("change",()=>{s.leger=caseLeger.checked;s.legerChoisi
 })();
 ambPret=true;ambiance();
 majAccueil();
+proposerCombat();
 if(s.duelReprise)repriseEnCours=tenterReprise().finally(()=>{repriseEnCours=null});
 </script></body></html>
