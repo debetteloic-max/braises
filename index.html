@@ -693,6 +693,14 @@ body.duel{background:radial-gradient(ellipse at 50% 46%,#3a1712,#150d10 52%,#060
 .duel .main .c.c.levee{z-index:7;transform:translateY(-12px) scale(1.14);opacity:1;box-shadow:0 0 0 2px #ffd66b,0 0 18px #ffb347,0 10px 20px #000}
 @media(hover:hover) and (pointer:fine){.duel .main .c.c:hover{z-index:7;transform:translateY(-12px) scale(1.14);opacity:1}}
 .loupe{background:radial-gradient(circle at 50% 35%,#3a2e36,#120c10);border:1px solid #d9a441;box-shadow:0 1px 4px #000,inset 0 1px #ffffff22}.loupe svg{display:block;width:66%;height:66%}
+/* chaque carte de la main reste un bloc : rien ne dépasse sur sa voisine ; loupe à gauche, toujours visible */
+.duel .main .c.c{isolation:isolate;position:relative;z-index:0;-webkit-tap-highlight-color:transparent}
+.duel .main .c.c.levee{z-index:7}
+.duel .main .loupe{width:25px;height:25px;-webkit-tap-highlight-color:transparent}.duel .loupe::after{content:"";position:absolute;inset:-7px;border-radius:50%}
+.duel .main .c:nth-last-child(n+4):first-child .loupe,.duel .main .c:nth-last-child(n+4):first-child~.c .loupe{left:3px;right:auto;top:33px}
+@media(max-height:640px){.duel .main .loupe{width:21px;height:21px}.duel .main .c:nth-last-child(n+4):first-child .loupe,.duel .main .c:nth-last-child(n+4):first-child~.c .loupe{top:29px}}
+.duel .m{-webkit-tap-highlight-color:transparent}
+@media(hover:hover) and (pointer:fine){.duel .main .c.c:hover{z-index:7}}
 /* icônes en relief : <i class="i3 nom"> */
 .i3{display:inline-block;flex:none;width:1.5em;height:1.5em;background:center/contain no-repeat;vertical-align:-.38em;filter:drop-shadow(0 2px 2px #000a)}
 .i3.livre{background-image:var(--i-livre)}.i3.cartes{background-image:var(--i-cartes)}.i3.pack{background-image:var(--i-pack)}.i3.echange{background-image:var(--i-echange)}.i3.boussole{background-image:var(--i-boussole)}.i3.globe{background-image:var(--i-globe)}.i3.parchemin{background-image:var(--i-parchemin)}.i3.engrenage{background-image:var(--i-engrenage)}.i3.or3{background-image:var(--i-piece)}.i3.coffre{background-image:var(--i-coffre)}
@@ -1552,7 +1560,7 @@ document.addEventListener("click",ev=>{
   if(d.mode)s.mode=d.mode;
   if(d.diff)s.diff=d.diff;
   if(d.a==="partie")partie();
-  if(d.a==="quitter"){if(A.fin||A.sur){if(!A.fin)classer(false);A=null;choix=null}else{A.sur=true;const p=A;setTimeout(()=>{if(A===p&&A.sur){A.sur=false;if(!occupe)rendre()}},3000)}}
+  if(d.a==="quitter"){if(A.fin||A.sur){if(!A.fin)classer(false);const ou=A.chap!==undefined?"aventure":A.guide!==undefined?"accueil":"";A=null;choix=null;if(ou){montrerAccueil(true);if(ou==="aventure")ouvrirAventure()}}else{A.sur=true;const p=A;setTimeout(()=>{if(A===p&&A.sur){A.sur=false;if(!occupe)rendre()}},3000)}}
   if(A&&!A.fin){
     if(d.m){const k=A.q[0].main[+d.m];choix=null;if(agir(()=>jouer(0,+d.m),`Tu joues ${L[k].n}`))son(400);return}
     if(d.s)choix=A.q[0].table[+d.s]?.pret&&choix!==+d.s?+d.s:null;
