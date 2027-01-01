@@ -1634,10 +1634,12 @@ function chapitres(){return [
  {bot:9,pv:40,niv:1,diff:"difficile",titre:"La porte d’obsidienne",texte:"Goliath est la porte. Un Titan de pierre noire, taillé pour arrêter les meilleurs invocateurs.",prix:{pack:"roy"}},
  {bot:2,pv:26,niv:2,diff:"difficile",titre:"Le Trône des Cendres",texte:"Malakor a réveillé l’ombre des anciens Titans. S’il gagne, les Braises s’éteindront et le monde avec elles. C’est ton dernier duel.",prix:{mythique:true,or:500}}]}
 function prixChapitre(r){return r.mythique?"💎 1 carte Mythique + 🪙 "+r.or:r.or?"🪙 "+r.or:"🎴 "+PACKS[r.pack].n}
+// Pièces pour un chapitre déjà gagné, selon sa difficulté
+function orRejoue(c){return {facile:30,normal:60,difficile:100}[c.diff]}
 function finChapitre(gagne){
   const c=chapitres()[A.chap];
   if(!gagne){A.fin="Défaite. +0 pièces";return}
-  if(A.chap<(s.histoire||0)){const g=60;moi.p+=g;A.fin=`Victoire ! +${g} pièces`;return}
+  if(A.chap<(s.histoire||0)){const g=orRejoue(c);moi.p+=g;A.fin=`Victoire ! +${g} pièces`;return}
   s.histoire=A.chap+1;const r=c.prix;let extra="";
   moi.p+=r.or||0;
   if(r.pack)A.butin=unPack(r.pack),A.sachet=r.pack;
@@ -1665,7 +1667,7 @@ function dessinerAventure(n){
     boite.innerHTML=`<h2>🗺️ Aventure</h2><p>${fait} / 12 chapitres terminés</p>`+chapitres().map((c,i)=>`<button class="chapitre" data-chap="${i}" ${i>fait?"disabled":""}>${portraitBot(c.bot,"h")}<span>${i+1}. ${c.titre}<small>${i>fait?"Verrouillé":BOTS[c.bot][0]+" · "+DIFFS[c.diff][0]}</small></span><span>${i<fait?"✅":i>fait?"🔒":"⚔️"}</span></button>`).join("")+'<button class="go" data-fermer>Fermer</button>';
   }else{
     const c=chapitres()[n];
-    boite.innerHTML=`<h2>Chapitre ${n+1} : ${c.titre}</h2><div class="portrait">${portraitBot(c.bot,"g")}</div><p><b>${BOTS[c.bot][0]}</b>, ${BOTS[c.bot][1]}<br><small>${c.pv} points de vie · ${DIFFS[c.diff][0]}</small></p><p class="recit">${c.texte}</p><p class="prix">${n<fait?"Déjà terminé · rejouer : 🪙 60":prixChapitre(c.prix)}</p><button class="go" data-combat="${n}">Combattre</button><button data-liste>Retour</button>`;
+    boite.innerHTML=`<h2>Chapitre ${n+1} : ${c.titre}</h2><div class="portrait">${portraitBot(c.bot,"g")}</div><p><b>${BOTS[c.bot][0]}</b>, ${BOTS[c.bot][1]}<br><small>${c.pv} points de vie · ${DIFFS[c.diff][0]}</small></p><p class="recit">${c.texte}</p><p class="prix">${n<fait?"Déjà terminé · rejouer : 🪙 "+orRejoue(c):prixChapitre(c.prix)}</p><button class="go" data-combat="${n}">Combattre</button><button data-liste>Retour</button>`;
   }
 }
 function ouvrirAventure(n){
