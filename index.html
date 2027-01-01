@@ -547,6 +547,8 @@ html::before{top:0;height:env(safe-area-inset-top,0px)}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 #fete,#tuto,#zoom,#pile-face,.fin{box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 .mk-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.mk-duo>div{flex:1;min-width:0;max-width:140px;text-align:center}.mk-duo>span{font-size:26px}#vue .mk-duo .c.k{zoom:.74}@media(min-width:390px){#vue .mk-duo .c.k{zoom:.82}}.mk-duo>div{display:flex;flex-direction:column;align-items:center}.mk-filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}.mk-filtres button{padding:6px 12px;font-size:.85rem}.mk-filtres button.on{outline:2px solid #ffd95a}.mk-pages{display:flex;align-items:center;justify-content:center;gap:16px}
+/* un seul bouton pour sortir : Retour ou Annuler remplace Fermer */
+#enligne:has([data-l="menu"])>[data-l="fermer"]{display:none}
 #chrono-tour{position:absolute;left:4px;top:50%;translate:0 -50%;z-index:3;min-width:38px;box-sizing:border-box;padding:5px 6px;border-radius:99px;text-align:center;font:900 1rem/1.1 system-ui;color:#F4EBD9;background:#1d1238;border:2px solid #e9b949;pointer-events:none}#chrono-tour.urgent{background:#dc2626;border-color:#fff}
 </style></head><body><main>
 <h1>Braises</h1>
@@ -2127,11 +2129,13 @@ const mkDuo=(a,b,ga,gb)=>`<div class="mk-duo"><div><small>${ga}</small>${unique(
 function mkGrille(){
   const f=mkForm,d=f.d,donne=f.choix==="d";
   let l=donne?ids().sort((a,b)=>(moi.c[b]>1)-(moi.c[a]>1)||mkOrdre(a,b)):L.map((_,k)=>k).filter(k=>k!==d&&L[k].r===L[d].r).sort((a,b)=>!!moi.c[a]-!!moi.c[b]||mkOrdre(a,b));
+  const nbDbl=donne?ids().filter(k=>moi.c[k]>1).length:0;
+  if(donne&&f.dbl)l=l.filter(k=>moi.c[k]>1);
   if(f.el>=0)l=l.filter(k=>L[k].e===f.el);
   const n=Math.max(1,Math.ceil(l.length/12));f.page=Math.max(0,Math.min(f.page,n-1));
   const filtre=[["Tous",-1],...E.map((e,i)=>[e[0],i])].map(([t,i])=>`<button data-mk="el" data-i="${i}" class="${f.el===i?"on":""}">${t}</button>`).join("");
-  return `<h2>${donne?"Carte que tu donnes":"Carte que tu veux"}</h2><p>Touche une carte pour la choisir.</p><button data-mk="retour">↩️ Retour</button><div class="mk-filtres">${filtre}</div>`+
-    (l.length?`<div class="grille">${l.slice(f.page*12,f.page*12+12).map(k=>unique(carte(k,moi.c[k]?"Tu en as "+moi.c[k]:"Pas encore",`data-mk="prendre" data-i="${k}"`),"p")).join("")}</div>`:"<p>Aucune carte ici.</p>")+
+  return `<h2>${donne?"Carte que tu donnes":"Carte que tu veux"}</h2><p>Touche une carte pour la choisir.</p><button data-mk="retour">↩️ Retour</button>${donne?`<br><button data-mk="doublons" class="${f.dbl?"on":""}" aria-pressed="${!!f.dbl}">${f.dbl?"✓ ":""}🃏 Mes doublons (${nbDbl})</button>`:""}<div class="mk-filtres">${filtre}</div>`+
+    (l.length?`<div class="grille">${l.slice(f.page*12,f.page*12+12).map(k=>unique(carte(k,moi.c[k]?"Tu en as "+moi.c[k]:"Pas encore",`data-mk="prendre" data-i="${k}"`),"p")).join("")}</div>`:`<p>${donne&&f.dbl?"Aucun doublon ici.":"Aucune carte ici."}</p>`)+
     (n>1?`<div class="mk-pages"><button data-mk="page" data-i="-1" ${f.page?"":"disabled"}>◀</button><span>Page ${f.page+1} / ${n}</span><button data-mk="page" data-i="1" ${f.page<n-1?"":"disabled"}>▶</button></div>`:"");
 }
 const mkOrdre=(a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n);
@@ -2163,6 +2167,7 @@ document.getElementById("vue").addEventListener("click",ev=>{
   if(a==="ouvrir"){mkForm.choix=i;mkForm.page=0;mkForm.el=-1}
   if(a==="retour")mkForm.choix=null;
   if(a==="el"){mkForm.el=+i;mkForm.page=0}
+  if(a==="doublons"){mkForm.dbl=!mkForm.dbl;mkForm.page=0}
   if(a==="page")mkForm.page+=+i;
   if(a==="prendre"){
     if(mkForm.choix==="d"){if(mkForm.d!==+i)mkForm.w=null;mkForm.d=+i;mkForm.choix=mkForm.w===null?"w":null;mkForm.page=0;mkForm.el=-1}
