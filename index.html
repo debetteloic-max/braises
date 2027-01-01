@@ -931,6 +931,15 @@ body.leger :is(.tir.queue,.sang){display:none}
 .chapitre .i3{width:30px;height:30px}.vip-obs li>i .i3.i3.i3{width:27px;height:27px;margin:0;border:0;border-radius:0;box-shadow:none;background-color:#0000;background-position:center;background-size:contain;background-repeat:no-repeat}#regles li b .i3,#regles li b svg{width:1.5em;height:1.5em;vertical-align:-.4em;margin-right:4px}
 .flamme-e .i3{width:46px;height:46px}#recompenses .ecu{display:inline-block;width:32px;height:36px;vertical-align:middle;margin:3px 8px 3px 0}.titre-bloc button .i3{width:1.3em;height:1.3em}
 .duel .cour .i3{width:1.5em;height:1.5em;vertical-align:-.3em}
+/* la bulle du coût dépasse du cadre sans être rognée ; le reflet reste sur l'image */
+.c.k.c.c.c{overflow:visible!important}.c.k.c.c.c>.art{overflow:hidden!important;border-radius:42% 42% 0 0/24% 24% 0 0!important}
+.c.k.c.c.c:is(.Épique,.Légendaire,.Mythique)>.art{border-radius:44% 44% 0 0/17% 17% 0 0!important}
+:is(.grille,.trio,.main,.mk-duo) .c.k.c.c.c::before{display:none!important}
+:is(.grille,.trio,.main,.mk-duo) .c.k.c.c.c:is(.Super-Rare,.Épique,.Légendaire,.Mythique)>.art::before{content:"";position:absolute;inset:0 auto 0 -100%;width:300%;z-index:2;pointer-events:none;background:linear-gradient(112deg,#0000 45.5%,#ff6ad51f 47.5%,#ffe98a2b 49%,#ffffff36 50%,#7df9ff2b 51%,#a78bfa1f 52.5%,#0000 54.5%);animation:holo-t 4.6s ease-in-out infinite}
+body.leger .c.k.c.c.c>.art::before{display:none!important}@media(prefers-reduced-motion:reduce){.c.k.c.c.c>.art::before{animation:none!important}}
+.c.k.c.c.c>.cout{box-sizing:border-box!important;height:clamp(24px,20cqw,60px)!important;padding:0!important;line-height:1!important;display:grid!important;place-items:center;border-radius:50%!important}
+#zoom .c.k.c.c.c::before{border-radius:inherit}
+#fete .trio{-webkit-mask:linear-gradient(#0000,#000 10px calc(100% - 34px),#0000);mask:linear-gradient(#0000,#000 10px calc(100% - 34px),#0000)}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil"><i class="i3 maison" aria-hidden="true"></i> Accueil</button><nav id="onglets"></nav>
