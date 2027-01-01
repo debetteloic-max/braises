@@ -546,7 +546,7 @@ html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:200;po
 html::before{top:0;height:env(safe-area-inset-top,0px)}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 #fete,#tuto,#zoom,#pile-face,.fin{box-sizing:border-box;padding-top:calc(8px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
-.mk-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.mk-duo>div{flex:1;min-width:0;max-width:140px;text-align:center}.mk-duo>span{font-size:26px}#vue .mk-duo .c.k{zoom:.74}@media(min-width:390px){#vue .mk-duo .c.k{zoom:.82}}.mk-duo>div{display:flex;flex-direction:column;align-items:center}.mk-filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}.mk-filtres button{padding:6px 12px;font-size:.85rem}.mk-filtres button.on{outline:2px solid #ffd95a}.mk-pages{display:flex;align-items:center;justify-content:center;gap:16px}
+.mk-duo{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0}.mk-duo>div{flex:1;min-width:0;max-width:140px;text-align:center}.mk-duo>span{font-size:26px}#vue .mk-duo .c.k{zoom:.74}@media(min-width:390px){#vue .mk-duo .c.k{zoom:.82}}.mk-duo>div{display:flex;flex-direction:column;align-items:center}.puces.elems{justify-content:space-between;gap:4px}.filtres.filtres .elems button.puce:not(.c):not(.m){flex:1 1 0;min-width:0;justify-content:center;padding:8px 2px;font-size:1.05rem;min-height:40px}.filtres.filtres .elems button.puce:first-child:not(.c):not(.m){flex-grow:1.4;font-size:.78rem}.mk-pages{display:flex;align-items:center;justify-content:center;gap:16px}
 /* un seul bouton pour sortir : Retour ou Annuler remplace Fermer */
 #enligne:has([data-l="menu"])>[data-l="fermer"]{display:none}
 #chrono-tour{position:absolute;left:4px;top:50%;translate:0 -50%;z-index:3;min-width:38px;box-sizing:border-box;padding:5px 6px;border-radius:99px;text-align:center;font:900 1rem/1.1 system-ui;color:#F4EBD9;background:#1d1238;border:2px solid #e9b949;pointer-events:none}#chrono-tour.urgent{background:#dc2626;border-color:#fff}
@@ -927,7 +927,10 @@ const voulues=()=>{const [min,max]=fc?fc.split("-").map(Number):[0,99],r=simple(
 const CRISTAL='<svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5 0L10 5L5 14L0 5Z" fill="#38bdf8"/><path d="M5 0L6.5 5L5 14L3.5 5Z" fill="#dff6ff"/></svg>';
 const puces=(f,v,nom,o)=>`<div class="puces" role="group" aria-label="${nom}">${o.map(([x,n,i])=>`<button class="puce ${x===v?"actif":""}" data-f="${f}" data-val="${x}" aria-pressed="${x===v}">${i||""}${n}</button>`).join("")}</div>`;
 const TRIS=[["","Sans tri"],["1","Coût croissant"],["-1","Coût décroissant"]];
+const ELEMENTS=["🔥","💧","🌿","⚡","🌑","❄️"],COULR=["#9ca3af","#22c55e","#2563eb","#22d3ee","#a855f7","#fbbf24","#ef4444"];
 const point=c=>`<i style="background:${c}"></i>`;
+// Éléments en icônes : attr(i) donne l'attribut du bouton (-1 = tous)
+const pucesEl=(v,attr)=>`<div class="puces elems" role="group" aria-label="Élément">${[-1,0,1,2,3,4,5].map(i=>`<button class="puce ${v===i?"actif":""}" ${attr(i)} aria-label="${i<0?"Tous les éléments":E[i][0]}" aria-pressed="${v===i}">${i<0?"Tous":ELEMENTS[i]}</button>`).join("")}</div>`;
 const filtres=()=>`<div class="filtres"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher par nom" value="${q.replace(/"/g,"&quot;")}">
 ${puces("fr",fr,"Rareté",[["","Toutes"],...P7.map((r,i)=>[r,r,point(["#9ca3af","#22c55e","#2563eb","#22d3ee","#a855f7","#fbbf24","#ef4444"][i])]),["top","Légendaires et Mythiques",point("#fbbf24")+point("#ef4444")]])}
 ${puces("fc",fc,"Coût en mana",[["","Tous",CRISTAL],["1-2","1-2",CRISTAL],["3-4","3-4",CRISTAL],["5-6","5-6",CRISTAL],["7-99","7+",CRISTAL]])}
@@ -959,7 +962,7 @@ function paquet(){
   <div class="bandeaux">${[...new Set(d)].sort((a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n)).map(k=>`<div class="bandeau-carte" style="--e:${E[L[k].e][1]};--r:${["#9ca3af","#22c55e","#2563eb","#22d3ee","#a855f7","#fbbf24","#ef4444"][P7.indexOf(L[k].r)]}"><span class="mini" aria-hidden="true">${art(k)}</span><span class="cristal" aria-label="Coût ${cout(k)}">${cout(k)}</span><span class="titre-carte">${L[k].n}</span>${compte(d,k)>1?`<span class="nb">×${compte(d,k)}</span>`:""}<button data-ret="${k}" aria-label="Retirer ${L[k].n}">✕</button></div>`).join("")||"Touche des cartes pour les ajouter. Les places vides seront remplies au hasard."}</div>
   <button class="go" data-a="meta">Créer un Deck Méta Auto</button><button data-a="vider" ${d.length?"":"disabled"}>Vider le paquet</button>
   <p role="status">${meta}</p>
-  <p>${["Tous",...E.map(x=>x[0])].map((n,i)=>`<button data-el="${i-1}" class="${filtre===i-1?"on":""}">${n}</button>`).join("")}</p>${filtres()}<div id="res">${resultats()}</div>`;
+  <div class="filtres">${pucesEl(filtre,i=>`data-el="${i}"`)}</div>${filtres()}<div id="res">${resultats()}</div>`;
 }
 document.addEventListener("input",ev=>{if(ev.target.id==="q"){q=ev.target.value;page=0;document.getElementById("res").innerHTML=resultats()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="miennes"){miennes=ev.target.checked;page=0;rendre()}});
@@ -2126,18 +2129,31 @@ async function mkVider(base,uid){
 }
 const mkDuo=(a,b,ga,gb)=>`<div class="mk-duo"><div><small>${ga}</small>${unique(carte(a),"p")}</div><span>⇄</span><div><small>${gb}</small>${unique(carte(b),"p")}</div></div>`;
 // Choix d'une carte : la même grille d'images que dans les autres menus, 12 par page
-function mkGrille(){
-  const f=mkForm,d=f.d,donne=f.choix==="d";
+const mkPuce=(f,cle,v,nom,o)=>`<div class="puces" role="group" aria-label="${nom}">${o.map(([x,n,i])=>`<button class="puce ${x===v?"actif":""}" data-mk="filtre" data-i="${cle}:${x}" aria-pressed="${x===v}">${i||""}${n}</button>`).join("")}</div>`;
+const mkVierge=()=>({page:0,el:-1,fr:"",fc:"",q:"",dbl:false});
+function mkResultats(){
+  const f=mkForm,d=f.d,donne=f.choix==="d",[min,max]=f.fc?f.fc.split("-").map(Number):[0,99],mot=simple(f.q.trim());
   let l=donne?ids().sort((a,b)=>(moi.c[b]>1)-(moi.c[a]>1)||mkOrdre(a,b)):L.map((_,k)=>k).filter(k=>k!==d&&L[k].r===L[d].r).sort((a,b)=>!!moi.c[a]-!!moi.c[b]||mkOrdre(a,b));
-  const nbDbl=donne?ids().filter(k=>moi.c[k]>1).length:0;
-  if(donne&&f.dbl)l=l.filter(k=>moi.c[k]>1);
-  if(f.el>=0)l=l.filter(k=>L[k].e===f.el);
+  l=l.filter(k=>(!donne||!f.dbl||moi.c[k]>1)&&(!donne||!f.fr||L[k].r===f.fr)&&(f.el<0||L[k].e===f.el)&&cout(k)>=min&&cout(k)<=max&&(!mot||simple(L[k].n).includes(mot)));
+  if(f.tri)l.sort((a,b)=>(cout(a)-cout(b))*f.tri);
   const n=Math.max(1,Math.ceil(l.length/12));f.page=Math.max(0,Math.min(f.page,n-1));
-  const filtre=[["Tous",-1],...E.map((e,i)=>[e[0],i])].map(([t,i])=>`<button data-mk="el" data-i="${i}" class="${f.el===i?"on":""}">${t}</button>`).join("");
-  return `<h2>${donne?"Carte que tu donnes":"Carte que tu veux"}</h2><p>Touche une carte pour la choisir.</p><button data-mk="retour">↩️ Retour</button>${donne?`<br><button data-mk="doublons" class="${f.dbl?"on":""}" aria-pressed="${!!f.dbl}">${f.dbl?"✓ ":""}🃏 Mes doublons (${nbDbl})</button>`:""}<div class="mk-filtres">${filtre}</div>`+
-    (l.length?`<div class="grille">${l.slice(f.page*12,f.page*12+12).map(k=>unique(carte(k,moi.c[k]?"Tu en as "+moi.c[k]:"Pas encore",`data-mk="prendre" data-i="${k}"`),"p")).join("")}</div>`:`<p>${donne&&f.dbl?"Aucun doublon ici.":"Aucune carte ici."}</p>`)+
+  return `<p>${l.length} carte${l.length>1?"s":""} trouvée${l.length>1?"s":""}</p>`+
+    (l.length?`<div class="grille">${l.slice(f.page*12,f.page*12+12).map(k=>unique(carte(k,moi.c[k]?"Tu en as "+moi.c[k]:"Pas encore",`data-mk="prendre" data-i="${k}"`),"p")).join("")}</div>`:"")+
     (n>1?`<div class="mk-pages"><button data-mk="page" data-i="-1" ${f.page?"":"disabled"}>◀</button><span>Page ${f.page+1} / ${n}</span><button data-mk="page" data-i="1" ${f.page<n-1?"":"disabled"}>▶</button></div>`:"");
 }
+function mkGrille(){
+  const f=mkForm,donne=f.choix==="d",nb=donne?ids().filter(k=>moi.c[k]>1).length:0,tri=f.tri||"";
+  return `<h2>${donne?"Carte que tu donnes":"Carte que tu veux"}</h2><p>${donne?"Touche une carte pour la choisir.":`Même rareté que ta carte : <b>${L[f.d].r}</b>.`}</p>
+  <button data-mk="retour">↩️ Retour</button>
+  <div class="filtres"><input id="mk-q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher par nom" value="${f.q.replace(/"/g,"&quot;")}">
+  ${pucesEl(f.el,i=>`data-mk="el" data-i="${i}"`)}
+  ${donne?mkPuce(f,"fr",f.fr,"Rareté",[["","Toutes"],...P7.map((r,i)=>[r,r,point(COULR[i])])]):""}
+  ${mkPuce(f,"fc",f.fc,"Coût en mana",[["","Tous",CRISTAL],["1-2","1-2",CRISTAL],["3-4","3-4",CRISTAL],["5-6","5-6",CRISTAL],["7-99","7+",CRISTAL]])}
+  <details class="tri"><summary>⇅ ${TRIS.find(x=>x[0]===tri)[1]} ▾</summary><div>${TRIS.map(([x,n])=>`<button class="puce ${x===tri?"actif":""}" data-mk="filtre" data-i="tri:${x}">${n}</button>`).join("")}</div></details>
+  ${donne?`<label><input type="checkbox" id="mk-dbl" ${f.dbl?"checked":""}> Doublons uniquement (${nb})</label>`:""}</div><div id="mk-res">${mkResultats()}</div>`;
+}
+document.addEventListener("input",ev=>{if(ev.target.id==="mk-q"&&mkForm){mkForm.q=ev.target.value;mkForm.page=0;document.getElementById("mk-res").innerHTML=mkResultats()}});
+document.addEventListener("change",ev=>{if(ev.target.id==="mk-dbl"&&mkForm){mkForm.dbl=ev.target.checked;mkForm.page=0;rendre()}});
 const mkOrdre=(a,b)=>cout(a)-cout(b)||L[a].n.localeCompare(L[b].n);
 function marcheEcran(){
   if(!mkForm&&Date.now()-mkDernier>15000)setTimeout(chargerMarche,0);
@@ -2162,15 +2178,15 @@ document.getElementById("vue").addEventListener("click",ev=>{
   const a=b.dataset.mk,i=b.dataset.i;
   if(a==="compte")return void ouvrirCompte();
   if(a==="actualiser"){mkMsg="";mkEtat="";mkDernier=Date.now();rendre();return void chargerMarche()}
-  if(a==="nouveau"){mkForm={d:null,w:null,choix:null,page:0,el:-1};mkMsg=""}
+  if(a==="nouveau"){mkForm={d:null,w:null,choix:null,tri:"",...mkVierge()};mkMsg=""}
   if(a==="fermer")mkForm=null;
-  if(a==="ouvrir"){mkForm.choix=i;mkForm.page=0;mkForm.el=-1}
+  if(a==="ouvrir")Object.assign(mkForm,mkVierge(),{choix:i})
   if(a==="retour")mkForm.choix=null;
   if(a==="el"){mkForm.el=+i;mkForm.page=0}
-  if(a==="doublons"){mkForm.dbl=!mkForm.dbl;mkForm.page=0}
+  if(a==="filtre"){const x=i.indexOf(":");mkForm[i.slice(0,x)]=i.slice(x+1);mkForm.page=0}
   if(a==="page")mkForm.page+=+i;
   if(a==="prendre"){
-    if(mkForm.choix==="d"){if(mkForm.d!==+i)mkForm.w=null;mkForm.d=+i;mkForm.choix=mkForm.w===null?"w":null;mkForm.page=0;mkForm.el=-1}
+    if(mkForm.choix==="d"){if(mkForm.d!==+i)mkForm.w=null;mkForm.d=+i;mkForm.choix=mkForm.w===null?"w":null;Object.assign(mkForm,mkVierge())}
     else{mkForm.w=+i;mkForm.choix=null}
   }
   if(a==="publier")return void mkPublier();
