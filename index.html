@@ -1176,6 +1176,10 @@ body:not(.duel):not(.home) #vue>h2,.deck-titre{background:radial-gradient(ellips
 @media(max-height:700px){.promo .scene{width:min(60vw,31vh)}.fin.promo h2{padding-block:4px}.promo .vaincu .med{width:36px;height:36px}.promo .vaincu{font-size:.86rem}.fin.promo .gains .objet{height:42px}.fin.promo .gains .objet :is(.ico,.i3,.ecu.ecu){width:52px;height:42px}}@media(max-height:600px){.promo .scene{width:min(56vw,27vh)}.fin.promo section{gap:3px}}
 @media(prefers-reduced-motion:reduce){.promo :is(.vieux,.bris,.flashb,.eclats){display:none}}
 body.leger .promo :is(.aura,.neuf::after,.rayons){animation:none!important}
+/* styles des éléments : règles et nouveautés */
+.styles-e{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;text-align:left}.styles-e li{display:flex;align-items:center;gap:10px;margin:0;padding:5px 10px;border:1px solid #c9982f55;border-radius:10px;background:#140e13b3}.styles-e li::before{content:none}
+.styles-e .i3{flex:none;width:34px;height:34px;margin:0}.styles-e b{color:#ffe08a}.styles-e span{line-height:1.25}
+#nouveautes p{margin:8px 0}#nouveautes .go{display:block;margin:10px auto 2px}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil"><i class="i3 maison" aria-hidden="true"></i> Accueil</button><nav id="onglets"></nav>
@@ -1201,6 +1205,7 @@ body.leger .promo :is(.aura,.neuf::after,.rayons){animation:none!important}
 <li><b><i class="i3 or3" aria-hidden="true"></i>Qui commence ?</b>Une pièce décide. Celui qui commence a une carte de moins. Le second reçoit une carte de plus et l’Éclat de Braise, qui donne 1 mana une seule fois.</li><li><b><i class="i3 cartes" aria-hidden="true"></i>L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana : le premier toucher l’agrandit, le deuxième la pose. Un appui long affiche une carte ou une créature en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b><i class="i3 pack" aria-hidden="true"></i>La main et le paquet</b>Tu peux garder 6 cartes en main. Si tu en pioches une de plus, elle brûle. Quand ton paquet est vide, tu perds 2 points de vie à chaque pioche.</li>
 <li><b><i class="i3 epees" aria-hidden="true"></i>L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
+<li><b><i class="i3 el0" aria-hidden="true"></i>Les éléments</b>Chaque élément a son style :<ul class="styles-e" data-styles></ul></li>
 <li><b><i class="i3 sablier" aria-hidden="true"></i>Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
 <li><b><i class="i3 recycle" aria-hidden="true"></i>Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte, ainsi que celles de ton paquet. Un pack coûte 100 pièces.</li>
 </ol><button class="go" id="regles-fermer">J’ai compris</button></dialog><div id="tuto" role="dialog" aria-modal="true" hidden><div><h2></h2><p></p><button></button><button>Passer</button></div></div>
@@ -1216,7 +1221,7 @@ LIEUX.forEach((lieu,t)=>B.forEach(([n,a,f],i)=>E.forEach((_,e)=>L.push({n:`${L[i
 const P7=["Commune","Peu commune","Rare","Super Rare","Épique","Légendaire","Mythique"];
 L.forEach((c,k)=>{const i=k<72?[0,0,0,0,1,1,2,2,3,3,4,5][c.s]:k<76?6:[0,0,0,0,1,1,1,2,2,3,3,4,4,5][(k-76)/72|0];c.r=P7[i]});
 const MYTH={72:{s:[10,6],p:[[9,4],[1,4]]},73:{s:[7,10],p:[[3,4],[0,5]]},74:{s:[7,9],p:[[5,3],[6,3],[2,2]]},75:{s:[6,12],p:[[1,5],[11,0]]}};
-const stats=k=>MYTH[k]?MYTH[k].s:[cout(k),cout(k)+1];
+const stats=k=>MYTH[k]?MYTH[k].s:[cout(k),cout(k)+1+(L[k].r==="Légendaire"||L[k].r==="Super Rare"?1:0)]; // +1 vie
 function epique(k){
   const Q=(d,f,x="")=>`<path d="${d}" fill="${f}" stroke="#170f13" stroke-width="1.5" stroke-linejoin="round" ${x}/>`,m=d=>d+`<g transform="matrix(-1 0 0 1 100 0)">${d}</g>`;
   const yeux=(y,c)=>m(Q(`M36 ${y}L47 ${y+4}L38 ${y+7}Z`,c));
@@ -1352,11 +1357,16 @@ function combat(adv,hasard){
   eq=[];
 }
 const POUV=[n=>`soigne ton héros de ${n*2}`,n=>`${n} dégât${n>1?"s":""} au héros adverse`,n=>`pioche ${n} carte${n>1?"s":""}`,n=>`gèle ${n} créature${n>1?"s":""} adverse${n>1?"s":""}`,n=>`${n} dégât${n>1?"s":""} à une créature adverse`,n=>`tes autres créatures gagnent +${n} attaque`,n=>`tes autres créatures gagnent +${n} vie`,n=>`gagne ${n} mana ce tour`,n=>`gagne +${n}/+${n} si tu as un allié`,n=>`${n} dégât${n>1?"s":""} à toutes les créatures adverses`,()=>"Charge (attaque tout de suite)",()=>"Provocation (doit être attaquée)",(n,k)=>`+${n}/+${n} si ton paquet a 8 cartes ${E[L[k].e][0]} ou plus`];
+// Chaque élément a son style : liste de ses 12 pouvoirs possibles, puis force de chaque pouvoir selon la rareté
+// (0 soin, 1 dégâts héros, 2 pioche, 3 gel, 4 dégâts créature, 5 +attaque, 6 +vie, 7 mana, 8 +/+ si allié, 9 zone, 10 Charge, 11 Provocation)
+const STYLES=[[1,8,10,1,1,4,10,5,1,10,1,1],[8,7,2,4,11,3,2,8,2,7,8,2],[0,6,6,8,0,5,0,2,4,0,6,8],[4,1,4,1,4,9,9,4,7,4,1,2],[5,8,5,1,8,5,4,8,3,5,2,8],[3,11,3,2,6,3,11,0,3,11,0,6]];
+const FORCE=[[2,2,3,3,3,3],[1,1,2,2,2,3],[1,1,2,2,2,2],[1,1,2,2,2,2],[2,2,3,3,3,3],[1,1,2,2,2,2],[2,2,3,3,3,3],[2,2,3,3,3,3],[1,1,2,2,2,2],[1,1,1,1,1,2],[1,1,1,1,1,1],[0,0,0,0,0,0]];
 function pouvoirs(k){
   if(MYTH[k])return MYTH[k].p;
-  const r=L[k].r,t=P7.indexOf(r),n=[1,1,2,2,2,2,3][t],i=(k*7+(k/12|0))%12;
-  if(t===3)return [[i,n],[12,A&&A.vieux?3:1]];
-  return t>3?[[i,n],[(i+1+k%11)%12,n]]:[[i,n]];
+  const t=P7.indexOf(L[k].r),l=STYLES[L[k].e],z=(k*7+(k/12|0))%12,i=l[z],v=x=>[x,FORCE[x][t]];
+  if(t===3)return [v(i),[12,1]];
+  if(t<4)return [v(i)];
+  const reste=l.filter(x=>x!==i);return [v(i),v(reste[(z+1+k%11)%reste.length])];
 }
 const texte=k=>pouvoirs(k).map(([i,n])=>{const x=POUV[i](n,k);return x[0].toUpperCase()+x.slice(1)}).join(". ");
 const a_pouvoir=(k,x)=>pouvoirs(k).some(p=>p[0]===x);
@@ -1616,11 +1626,11 @@ async function ordi(){
     if(A.diff==="facile")break;
   }
   const frappeObj=async(m,x)=>{const n=q.table.indexOf(m),t=x==="h"?"h":o.table.indexOf(x);if(n<0||t<0||!permis(o,t))return;await frappe(1,n,t);occupe=true;await pause(300)};
-  const plan=!A.fin&&A.diff!=="facile"&&letal(q.table.filter(m=>m.pret),o);
+  const plan=!A.fin&&A.diff!=="facile"&&(A.diff!=="normal"||Math.random()<.25)&&letal(q.table.filter(m=>m.pret),o);
   if(plan)for(const [m,x] of plan){if(A.fin)break;await frappeObj(m,x)}
   for(let i=0;i<8&&!A.fin;i++){
     const att=q.table.filter(m=>m.pret);if(!att.length)break;
-    const [m,x]=A.diff==="facile"?[att[0],permis(o,"h")?"h":o.table.find((y,i)=>permis(o,i))]:choisir(att,o);await frappeObj(m,x);m.pret=false;
+    const [m,x]=A.diff==="facile"||A.diff==="normal"&&Math.random()<.45?[att[0],permis(o,"h")?"h":o.table.find((y,i)=>permis(o,i))]:choisir(att,o);await frappeObj(m,x);m.pret=false;
   }
   if(!A.fin){debut(0);verifie();A.adv="À toi de jouer"}
   delete A.auBot;tourBot=null;occupe=false;rendre();annoncerTour();
@@ -1894,16 +1904,36 @@ function resultats(){
 }
 const barre=n=>n>1?`<button data-p="-1" ${page?"":"disabled"}>Précédent</button> ${page+1} / ${n} <button data-p="1" ${page<n-1?"":"disabled"}>Suivant</button>`:"";
 let meta="";
+// Valeur de chaque carte, mesurée sur 260 000 combats simulés : coût, puis pouvoir selon que la carte est petite, moyenne ou grosse.
+// Les Mythiques ont +3 : un joueur qui en possède veut les jouer
+const V_COUT=[5.9,6.7,5.5,-2.3,-3.6,-3.5,-4.0,-4.8],V_POUV={"4_3":[1.9,2.4,1.1],"1_2":[1.6,0.7,0.3],"4_2":[-0.5,0.4,1.1],"1_1":[-0.8,-1.8,-1.0],"9_1":[0,1.3,1.8],"3_1":[-2.0,-0.6,0.7],"3_2":[0.8,2.1,2.2],"11_0":[-2.0,0.7,2.7],"2_1":[-0.2,-0.9,0.6],"8_1":[-0.4,-0.2,0.2],"7_2":[-0.2,-1.0,-1.4],"7_3":[4.2,2.8,1.5],"2_2":[1.5,0.2,0.1],"0_2":[-1.8,-0.1,2.6],"8_2":[2.3,2.0,0.9],"6_2":[-1.1,0.3,0],"5_2":[5.0,3.3,1.5],"0_3":[0.6,1.9,2.7],"10_1":[0.4,2.3,2.5],"6_3":[1.2,1.5,1.1],"5_1":[2.3,1.1,0.9],"1_3":[0,1.6,0.8],"9_2":[0,0,2.1]},V_MYTH={"72":7.6,"75":8.0,"74":5.5,"73":8.0};
+function valeurMeta(k){
+  const c=cout(k);if(MYTH[k])return V_COUT[c-1]+V_MYTH[k];
+  return pouvoirs(k).reduce((t,[p,n])=>t+((V_POUV[p+"_"+n]||[0,0,0])[c<3?0:c<5?1:2]),V_COUT[c-1]+(stats(k)[1]>c+1?.5:0));
+}
+// Note d'un paquet : la valeur des cartes, le bonus d'élément des Super Rares (8 cartes), au plus 11 petites cartes et au moins 3 grosses
+function notePaquet(d,val){
+  let t=0,bas=0,haut=0;const e=[0,0,0,0,0,0];
+  for(const k of d){t+=val[k];e[L[k].e]++;if(cout(k)<4)bas++;else if(cout(k)>5)haut++}
+  for(const k of d)if(L[k].r==="Super Rare"&&e[L[k].e]>=8)t+=1.4;
+  return t-3*Math.max(0,bas-11)**2-3*Math.max(0,3-haut)**2;
+}
+function meilleurPaquet(){
+  const val={},copies=ids().flatMap(k=>(val[k]=valeurMeta(k),Array(maxi(k)).fill(k)));let best=[],top=-1e9;
+  for(let f=-1;f<6;f++){
+    const pr=k=>val[k]+(L[k].e===f?1.4:0),r=[...copies].sort((a,b)=>pr(b)-pr(a)),q=[0,0,0],d=r.slice(0,20),h=r.slice(20).filter(k=>q[cout(k)<4?0:cout(k)<6?1:2]++<24);
+    let n=notePaquet(d,val);
+    for(let t=0,mieux=true;mieux&&t<6;t++){mieux=false;for(let i=0;i<d.length;i++)for(let j=0;j<h.length;j++){const x=d[i];d[i]=h[j];const m=notePaquet(d,val);if(m>n+1e-9){n=m;h[j]=x;mieux=true}else d[i]=x}}
+    if(n>top){top=n;best=[...d]}
+  }
+  return best;
+}
 function deckMeta(){
-  const note=k=>{const [a,v]=stats(k);return P7.indexOf(L[k].r)*100+a+v+(a_pouvoir(k,11)?8:0)+(a_pouvoir(k,10)?6:0)+(a_pouvoir(k,9)?8:0)};
-  const copies=ids().flatMap(k=>Array(maxi(k)).fill(k)).sort((a,b)=>note(b)-note(a)),d=[];
-  const prendre=(ok,q)=>{for(let i=0;i<copies.length&&q>0&&d.length<20;){if(ok(cout(copies[i]))){d.push(...copies.splice(i,1));q--}else i++}};
-  prendre(c=>c<=3,8);prendre(c=>c>=4&&c<=6,8);prendre(c=>c>=7,4);
-  const manque=20-d.length;prendre(()=>true,manque);
+  const d=meilleurPaquet(),manque=20-d.length;
   s.paquet=d;page=0;
   const n=x=>d.filter(k=>a_pouvoir(k,x)).length,styles=[["Défense",n(11)+n(0)],["Agressif",n(10)+n(1)],["Contrôle",n(3)+n(4)+n(9)]].sort((a,b)=>b[1]-a[1]);
-  const bas=d.filter(k=>cout(k)<=3).length,haut=d.filter(k=>cout(k)>=7).length;
-  meta=d.length?`Deck « ${styles[0][1]?styles[0][0]:"Équilibré"} » créé : ${d.length} cartes (${bas} à faible coût, ${d.length-bas-haut} à coût moyen, ${haut} à coût élevé).${manque?" Ta collection ne permet pas la courbe idéale.":""}`:"Tu n’as pas encore de cartes.";
+  const bas=d.filter(k=>cout(k)<=3).length,haut=d.filter(k=>cout(k)>=6).length;
+  meta=d.length?`Deck « ${styles[0][1]?styles[0][0]:"Équilibré"} » créé : ${d.length} cartes (${bas} à faible coût, ${d.length-bas-haut} à coût moyen, ${haut} à coût élevé).${manque?` Il te manque ${manque} carte${manque>1?"s":""} : ouvre des packs puis recommence.`:""}`:"Tu n’as pas encore de cartes.";
 }
 function paquet(){
   const d=s.paquet=valide();
@@ -1920,7 +1950,7 @@ function paquet(){
 }
 document.addEventListener("input",ev=>{if(ev.target.id==="q"){q=ev.target.value;page=0;document.getElementById("res").innerHTML=grilleActive()}});
 document.addEventListener("change",ev=>{if(ev.target.id==="miennes"){miennes=ev.target.checked;page=0;rendre()}});
-const PACKS={std:{n:"Pack Standard",prix:100,nb:3,d:"3 cartes"},sup:{n:"Pack Super",prix:350,nb:5,d:"5 cartes, 1 Rare ou mieux garantie"},roy:{n:"Coffre Royal",prix:1200,nb:5,d:"5 cartes, 1 Épique garantie, 2 % de Légendaire par carte"}};
+const PACKS={std:{n:"Pack Standard",prix:100,nb:3,d:"3 cartes"},sup:{n:"Pack Super",prix:350,nb:5,d:"5 cartes, plus de chances de rares, 1 Rare garantie"},roy:{n:"Coffre Royal",prix:1200,nb:5,d:"5 cartes, 1 Épique garantie, jamais de Commune"}};
 let type="sup";
 // Heure du jeu : celle du serveur dès qu'on l'a vue une fois. Les cadeaux du jour attendent une vérification
 // si l'horloge du téléphone recule ou si elle a avancé de plus d'un jour et demi sans connexion.
@@ -1951,17 +1981,16 @@ function nouveauJour(o){
 }
 const fmt=n=>n.toLocaleString("fr-FR"),jour=864e5;s.pity=s.pity||0;
 function carteDe(r){let d=L.map((_,k)=>k).filter(k=>L[k].r===r&&!(r==="Mythique"&&moi.c[k]));if(!d.length)d=L.map((_,k)=>k).filter(k=>L[k].r==="Légendaire");return d[Math.random()*d.length|0]}
-function rarete(t,min=0){
-  const m=t==="roy"?.3:.2;
-  const w=P7.map((r,i)=>i===6||i<min?0:R[r]);
-  if(t==="roy")w[5]=0;
-  const tot=w.reduce((a,b)=>a+b,0);
-  let x=Math.random()*100;if(x<m)return"Mythique";if(t==="roy"&&x<m+2)return"Légendaire";
-  x=Math.random()*tot;return P7[w.findIndex(v=>(x-=v)<0)];
+// Chances par carte, en %, de Commune à Mythique
+const TIRAGE={std:[55,24,11,6,2.7,1.1,.2],sup:[44.85,26,15,8.3,4,1.65,.2],roy:[0,30,36.4,22.7,8,2.6,.3]};
+// garantie : carte offerte par le Pack Super quand il n'a rien de Rare (Rare à Épique)
+function rarete(t,garantie){
+  const w=TIRAGE[t].map((x,i)=>garantie&&(i<2||i>4)?0:x);let x=Math.random()*w.reduce((a,b)=>a+b,0);
+  const i=w.findIndex(v=>v>0&&(x-=v)<0);return P7[i<0?2:i];
 }
 function unPack(t){
   const P=PACKS[t],r=Array.from({length:P.nb},()=>rarete(t));
-  if(t==="sup"&&!r.some(x=>P7.indexOf(x)>=2))r[P.nb-1]=rarete(t,2);
+  if(t==="sup"&&!r.some(x=>P7.indexOf(x)>=2))r[P.nb-1]=rarete(t,true);
   if(t==="roy")r[P.nb-1]="Épique";
   const bon=()=>r.some(x=>P7.indexOf(x)>=5);
   if(!bon()&&s.pity>=29)r[0]="Légendaire";
@@ -2016,7 +2045,7 @@ function ecranPacks(){
   <button data-a="taux" class="discret">ⓘ Taux de tirage</button>
   <div class="grille">${pack.map(([k,n])=>carte(k,n?'<span class="pill neuve">✦ Nouvelle</span>':'<span class="pill dbl">Doublon</span>')).join("")}</div>`;
 }
-const TAUX=`<b>Standard et Super, par carte :</b> commune 55 %, peu commune 24 %, rare 11 %, super rare 6 %, épique 2,7 %, légendaire 1,1 %, mythique 0,2 %. Le Super garantit au moins une Rare.<br><br><b>Coffre Royal :</b> une carte est une Épique garantie. Chacune des 4 autres a 2 % de chance d’être Légendaire et 0,3 % d’être Mythique ; sinon elle va de Commune à Épique, selon les proportions ci-dessus.<br><br>Sans Légendaire ni Mythique pendant 29 packs, le 30e donne une Légendaire.`;
+const TAUX=`<b>Pack Standard, par carte :</b> commune 55 %, peu commune 24 %, rare 11 %, super rare 6 %, épique 2,7 %, légendaire 1,1 %, mythique 0,2 %.<br><br><b>Pack Super, par carte :</b> commune 44,85 %, peu commune 26 %, rare 15 %, super rare 8,3 %, épique 4 %, légendaire 1,65 %, mythique 0,2 %. Une Rare ou mieux est garantie.<br><br><b>Coffre Royal :</b> une carte est une Épique garantie. Chacune des 4 autres : peu commune 30 %, rare 36,4 %, super rare 22,7 %, épique 8 %, légendaire 2,6 %, mythique 0,3 %.<br><br>Sans Légendaire ni Mythique pendant 29 packs, le 30e donne une Légendaire.`;
 const LIGUES=[["Bronze",0,"🥉",100],["Argent",300,"🥈",300],["Or",600,"🥇",600],["Diamant",1000,"💎",1000],["Maître des Braises",1500,"🔥",2000]];
 const GARDIENS=[null,["Ondine, Gardienne des Marées",1],["Sylvar, Gardien des Racines",2],["Voltaïa, Gardienne de l’Orage",3],["Ignar, Seigneur des Braises",0]];
 const moisActuel=()=>{const d=new Date(maintenant());return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
@@ -2142,7 +2171,7 @@ function prochainGardien(){
 }
 document.querySelectorAll("[data-ecu]").forEach(x=>x.innerHTML=ecu(+x.dataset.ecu));
 const badge=e=>{let t=0;LIGUES.forEach((l,i)=>{if(e>=l[1])t=i});return `${ecu(t)}`};
-const DIFFS={facile:["Facile",0,"Le bot joue une carte par tour et fonce sur ton héros."],normal:["Normal",2,"Le bot joue bien, avec des cartes jusqu’à Épique."],difficile:["Difficile",4,"IA complète avec ses cartes les plus puissantes."]};
+const DIFFS={facile:["Facile",0,"Le bot joue une carte par tour et fonce sur ton héros."],normal:["Normal",2,"Le bot joue bien mais fait des erreurs, avec des cartes jusqu’à Épique."],difficile:["Difficile",4,"IA complète avec ses cartes les plus puissantes."]};
 const modes=()=>`<div class="modes" role="group" aria-label="Mode de jeu">${[["classe","Classé"],["rapide","Partie Rapide"]].map(([v,t])=>`<button data-mode="${v}" class="${(s.mode||"classe")===v?"on":""}" aria-pressed="${(s.mode||"classe")===v}">${t}</button>`).join("")}</div>`;
 function entrainement(){
   const d=s.diff||"normal",n=Math.min(20,valide().length);
@@ -2574,7 +2603,7 @@ function chapitres(){return [
  {bot:11,pv:22,niv:0,diff:"normal",titre:"Le temple solaire",texte:"Aurelia garde la dernière source d’eau avant le désert. « La lumière juge les invocateurs. Affronte-moi sans crainte. »",prix:{or:150}},
  {bot:10,pv:23,niv:1,diff:"normal",titre:"La chasse",texte:"Des hurlements te suivent depuis des heures. Fenrir, le chasseur spectral, a décidé que ton paquet serait son trophée.",prix:{or:180}},
  {bot:1,pv:26,niv:1,diff:"normal",titre:"Le lac gelé",texte:"Lyra lit l’avenir dans la glace. « Je t’ai déjà vu perdre ici. Prouve-moi que la glace se trompe. »",prix:{pack:"sup"}},
- {bot:8,pv:36,niv:1,diff:"normal",titre:"Le marché de minuit",texte:"Vespera vend des cartes à ceux qui survivent à son jeu. Aux autres, elle prend leur ombre.",prix:{or:250}},
+ {bot:8,pv:38,niv:1,diff:"normal",titre:"Le marché de minuit",texte:"Vespera vend des cartes à ceux qui survivent à son jeu. Aux autres, elle prend leur ombre.",prix:{or:250}},
  {bot:5,pv:27,niv:1,diff:"normal",titre:"La fournaise",texte:"Au pied du volcan, Ignis attend, champion invaincu depuis trois saisons. Le sol tremble quand il pose une créature.",prix:{or:300}},
  {bot:7,pv:30,niv:1,diff:"difficile",titre:"Le nid",texte:"Drakon règne sur les hauteurs. Ses dragons n’ont jamais laissé passer personne vers le Colisée.",prix:{pack:"sup"}},
  {bot:6,pv:48,niv:1,diff:"difficile",titre:"Le songe",texte:"Tu t’endors aux portes du Colisée. Astrid, Reine des Songes, t’y attend. Si tu perds, tu ne te réveilleras pas avec tes souvenirs.",prix:{or:400}},
@@ -2963,10 +2992,12 @@ function tenirPseudo(uid){
 const boiteL=()=>document.getElementById("enligne");
 const etatL=t=>boiteL().querySelector(".etat").textContent=t;
 const menuL=()=>{const e=s.eloL;boiteL().querySelector("div").innerHTML=`${pseudoPris?`<p role="alert">${PRIS}</p>`:""}<p class="elo">${e?`Ton Elo en ligne : <b>${e.elo|0}</b><br><small>${e.v|0} victoire(s) · ${e.d|0} défaite(s)</small>`:"Elo de départ : <b>1000</b>"}</p><button class="go" data-l="chercher"><i class="i3 epees" aria-hidden="true"></i> Trouver un adversaire (classé)</button><button data-l="classement"><i class="i3 trophee" aria-hidden="true"></i> Classement</button><hr><p>Ou joue avec un ami (sans Elo) :</p><button data-l="creer">Créer une partie</button><input id="code-l" maxlength="5" placeholder="CODE" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button data-l="rejoindre">Rejoindre</button><p><small>Ton pseudo et ton avatar de personnage sont visibles par les autres joueurs.</small></p>`;etatL("")};
+// La partie décimale de « av » est la version des cartes : deux versions différentes ne peuvent pas s'affronter
+const VCARTES=.5,versionOk=x=>!!x&&typeof x.av==="number"&&x.av%1===VCARTES,VIEILLE="Vous n’avez pas la même version du jeu. Mettez-le à jour sur les deux téléphones, puis réessayez.";
 function monProfil(uid){
   const mes=valide().slice(0,20),reste=melange(ids().flatMap(k=>Array(Math.max(0,maxi(k)-compte(mes,k))).fill(k)));
   while(mes.length<20)mes.push(reste.length?reste.pop():Math.random()*36|0);
-  return{uid,nom:pseudo(),vip:!!s.vip,av:(BOTS[s.avatar]?s.avatar:0)+BOTS.length,deck:melange(mes)};
+  return{uid,nom:pseudo(),vip:!!s.vip,av:(BOTS[s.avatar]?s.avatar:0)+BOTS.length+VCARTES,deck:melange(mes)};
 }
 async function creerPartie(){
   etatL("Connexion…");
@@ -2988,6 +3019,7 @@ async function rejoindrePartie(code){
   if(!d||!d.h)return etatL("Aucune partie avec ce code.");
   if(d.g||d.h.uid===uid&&!CONFIG.essai)return etatL(d.g?"Cette partie est déjà complète.":"Tu ne peux pas rejoindre ta propre partie.");
   if(Date.now()-d.t>36e5)return etatL("Ce code a expiré. Demande-en un nouveau.");
+  if(!versionOk(d.h))return etatL(VIEILLE);
   const r=await delai(ref.child("g").transaction(v=>v?undefined:monProfil(uid)));
   if(!r.committed)return etatL("Cette partie est déjà complète.");
   salon={ref,code,role:"g",base,uid};
@@ -3004,11 +3036,15 @@ function ouvrirBillet(S){
 function demarrerDuel(d,reprise){
   const S=salon;S.lance=true;if(S.attente)libererFile(S);S.ref.onDisconnect().cancel();
   const moi_=d[S.role],lui=d[S.role==="h"?"g":"h"];
+  if(!versionOk(moi_)||!versionOk(lui)){
+    if(!reprise)S.ref.child("coups").push({t:"q",r:S.role});else if(s.duelEnCours&&s.duelEnCours.code===S.code)delete s.duelEnCours;
+    quitterDuel();ouvrirLigne();return etatL(VIEILLE);
+  }
   const propre=x=>Array.isArray(x.deck)&&x.deck.length===20&&x.deck.every(k=>Number.isInteger(k)&&L[k]);
   if(propre(moi_)&&propre(lui)&&!(copiesPermises(moi_.deck)&&copiesPermises(lui.deck))){const lui_=!copiesPermises(lui.deck);quitterDuel();ouvrirLigne();return etatL(lui_?"Le paquet de l’adversaire n’est pas autorisé. Duel annulé, ton Elo ne change pas.":"Ton paquet contient trop d’exemplaires d’une même carte.")}
   if(!propre(moi_)||!propre(lui)){quitterDuel();ouvrirLigne();return etatL("Les données de la partie ne sont pas valides.")}
   const joueur=x=>({elem:x.deck.reduce((t,k)=>(t[L[k].e]++,t),[0,0,0,0,0,0]),pv:25,mana:0,max:0,main:[],table:[],deck:[...x.deck]});
-  const jeCommence=(d.premier===0)===(S.role==="h"),aJour=x=>Number.isInteger(x.av)&&x.av>=BOTS.length,vieux=!(aJour(moi_)&&aJour(lui)),av=Number.isInteger(lui.av)&&lui.av>=0?lui.av%BOTS.length:0;
+  const jeCommence=(d.premier===0)===(S.role==="h"),vieux=false,av=lui.av>=0?Math.floor(lui.av)%BOTS.length:0;
   boiteL().close();montrerAccueil(false);vue="arene";ecran="";choix=null;occupe=false;
   A={rapide:true,ligne:true,vieux,classe:!!d.classe,fin:"",nom:nettoyer(String(lui.nom))||"Adversaire",titre:d.classe?"Duel classé":"Duel entre amis",perso:av,vip:lui.vip===true,graine:d.graine|0,k:0,tour:jeCommence?0:1,q:[joueur(moi_),joueur(lui)]};
   A.q.forEach((q,i)=>distribuer(q,(i===0)===jeCommence,vieux));
@@ -3177,7 +3213,7 @@ async function majElo(){
     const {uid,base}=await connecter();
     if(s.duelEnCours&&!(A&&A.ligne))await reglerElo();
     s.eloL=await lireElo(base,uid);garder();
-    if(boiteL().open&&!salon&&boiteL().querySelector("[data-l=chercher]"))menuL();
+    if(boiteL().open&&!salon&&boiteL().querySelector("[data-l=chercher]")){const dit=boiteL().querySelector(".etat").textContent,c=document.getElementById("code-l"),code=c?c.value:"",actif=document.activeElement===c;menuL();etatL(dit);const n=document.getElementById("code-l");if(n&&code)n.value=code;if(n&&actif)n.focus()}
   }catch(e){console.warn(e)}
 }
 function suivreResultat(partie_,S,adv){
@@ -3233,7 +3269,7 @@ async function chercherAdversaire(){
         const t=await heureServeur(base);
         if(salon===S&&!S.lance)file.transaction(v=>!v||v.uid===uid?{uid,code,t}:v);
       },8000);
-      ref.on("value",v=>{const d=v.val();if(salon!==S||!d||!d.g||S.lance)return;S.lance=true;
+      ref.on("value",v=>{const d=v.val();if(salon!==S||!d||!d.g||S.lance)return;if(!versionOk(d.g))return etatL("Un joueur a été trouvé, mais son jeu n’est pas à jour. La recherche continue.");S.lance=true;
         ref.child("go").set(true).then(()=>{if(salon===S)demarrerDuel(d)})});
       return;
     }
@@ -3241,6 +3277,7 @@ async function chercherAdversaire(){
     ref.remove();
     const autre=base.ref("parties/"+prise.code),d=(await delai(autre.get())).val();
     if(!d||!d.h||d.g||annule())continue;
+    if(!versionOk(d.h)){etatL("Un joueur a été trouvé, mais son jeu n’est pas à jour. La recherche continue.");continue}
     const r=await delai(autre.child("g").transaction(v=>v?undefined:profil()));
     if(!r.committed)continue;
     const pret=await new Promise(oui=>{const go=autre.child("go"),fin=x=>{clearTimeout(t);go.off();oui(x)},t=setTimeout(()=>fin(false),8000);go.on("value",v=>{if(v.val())fin(true)})});
@@ -3754,6 +3791,18 @@ caseLeger.addEventListener("change",()=>{s.leger=caseLeger.checked;s.legerChoisi
 })();
 ambPret=true;ambiance();
 majAccueil();
-proposerCombat();
+{const STYLE_E=["Frappe le héros, attaque tout de suite avec Charge","Pioche des cartes, gagne du mana","Soigne, donne de la vie","Blesse les créatures adverses","Booste l’attaque des alliés","Gèle l’adversaire et protège avec Provocation"],liste=E.map(([n],i)=>`<li><i class="i3 el${i}" aria-hidden="true"></i><span><b>${n}</b><br>${STYLE_E[i]}</span></li>`).join("");
+document.querySelectorAll("[data-styles]").forEach(u=>u.innerHTML=liste);
+// Une seule fois, pour ceux qui avaient déjà des cartes
+if(s.nouv!==2){
+  const ancien=ids().length>0&&(s.guideVu||s.histoire||rg.jeux);s.nouv=2;garder();
+  if(ancien&&!document.querySelector("dialog[open]")){
+    const f=document.createElement("dialog");f.id="nouveautes";f.className="fenetre";f.setAttribute("aria-labelledby","nouv-t");
+    f.innerHTML=`<h2 id="nouv-t">Du nouveau !</h2><p>Les pouvoirs des cartes ont changé. Chaque élément a maintenant son style :</p><ul class="styles-e">${liste}</ul><p>Super Rares et Légendaires : <b>+1 vie</b>. Packs Super et Royal améliorés.</p><p><b>Revois ton paquet</b>, ou touche « Créer un Deck Méta Auto » dans Paquet.</p><button class="go">C’est parti</button>`;
+    f.addEventListener("click",ev=>{if(ev.target.closest("button")){ev.stopPropagation();clic();f.close();f.remove();proposerCombat()}});f.addEventListener("cancel",ev=>ev.preventDefault());
+    document.body.append(f);f.showModal();
+  }
+}}
+if(!document.getElementById("nouveautes"))proposerCombat();
 if(s.duelReprise)repriseEnCours=tenterReprise().finally(()=>{repriseEnCours=null});
 </script></body></html>
