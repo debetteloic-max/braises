@@ -1132,6 +1132,50 @@ body:not(.duel):not(.home) #vue>h2,.deck-titre{background:radial-gradient(ellips
 #double{position:fixed;inset:0;z-index:2147483600;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:#060405f5;color:#f0d59a;font:700 1rem/1.4 Nunito,sans-serif}#double b{font:900 1.35rem Cinzel,Georgia,serif;color:#ffe08a}#double p{max-width:320px;margin:0}
 .paquet-court{margin:2px 0 6px!important;color:#ffcf8a!important}
 @media(prefers-reduced-motion:reduce){.brul-c{animation:none}}
+/* écran de promotion : l'ancien blason éclate, le nouveau tombe à sa place */
+.fin.promo{--d1:calc(var(--t) + 1.5s);background:radial-gradient(ellipse at 50% 33%,color-mix(in srgb,var(--l2) 46%,#0a0608),#0b0709fa 60%,#050304fc)}
+.fin.promo section{justify-content:space-evenly;gap:6px;animation-delay:var(--d1)}
+.fin.promo>i{background:var(--l1);box-shadow:0 0 9px 2px var(--l2)}
+.fin.promo>i:nth-of-type(3n){background:#ffb347;box-shadow:0 0 9px 2px #ff6a1f}
+.promo .haut{position:relative;display:flex;align-items:center;gap:12px;margin:0;font:900 1.02rem/1.2 Cinzel,Georgia,serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:#ffe3a0;text-shadow:0 2px 3px #000;animation:fin-monte .5s ease-out both;animation-delay:calc(var(--t) + .2s)}
+.promo .haut::before,.promo .haut::after{content:"";width:54px;height:2px;background:linear-gradient(90deg,#0000,#e9b949)}.promo .haut::after{scale:-1 1}
+.promo .scene{position:relative;flex:none;width:min(72vw,36vh,300px);aspect-ratio:1.02;display:grid;place-items:center}
+.promo .scene>*{position:absolute;z-index:auto}
+.promo .rayons{background:repeating-conic-gradient(color-mix(in srgb,var(--l1) 26%,#0000) 0 6deg,#0000 11deg 20deg,#ffcf7a26 23deg 26deg,#0000 30deg 40deg);animation-delay:var(--t),var(--d1)}
+.promo .onde{border-color:var(--l1);box-shadow:0 0 40px var(--l2),inset 0 0 40px var(--l2);animation-delay:var(--d1)}.promo .onde+.onde{animation-delay:calc(var(--d1) + .14s)}
+.promo .aura{inset:-16%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--l1) 62%,#0000),color-mix(in srgb,var(--l2) 36%,#0000) 50%,#0000);animation:fin-eclot .6s ease-out both,promo-aura 2.8s ease-in-out infinite;animation-delay:var(--d1),calc(var(--d1) + .6s)}
+@keyframes promo-aura{50%{opacity:.62;transform:scale(1.06)}}
+.promo .vieux,.promo .neuf{inset:0;background:center/contain no-repeat}
+.promo .vieux{inset:15%;opacity:0;animation:promo-vieux 1.56s linear both;animation-delay:var(--t)}
+@keyframes promo-vieux{0%{opacity:0;transform:scale(.7)}14%,36%{opacity:1;transform:none;filter:none}44%{transform:translate(-4px,1px) rotate(-1deg)}50%{transform:translate(5px,-2px) rotate(1.3deg)}56%{transform:translate(-6px,2px) rotate(-1.6deg)}62%{transform:translate(6px,1px) rotate(1.8deg);filter:brightness(1.5)}70%{transform:translate(-7px,-2px) rotate(-2deg)}78%{transform:translate(7px,2px) rotate(2.2deg);filter:brightness(2.4)}86%{transform:translate(-6px,0) scale(1.06);filter:brightness(4)}96%{opacity:1;transform:scale(1.16);filter:brightness(9) saturate(0)}100%{opacity:0;transform:scale(1.5);filter:brightness(9) saturate(0)}}
+.promo .neuf{filter:drop-shadow(0 12px 14px #000b) drop-shadow(0 0 16px color-mix(in srgb,var(--l1) 60%,#0000));animation:promo-neuf .95s both,promo-flotte 4.4s ease-in-out infinite;animation-delay:calc(var(--d1) + .04s),calc(var(--d1) + 1s)}
+@keyframes promo-neuf{0%{opacity:0;transform:scale(2.5) rotate(-7deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}34%{opacity:1;transform:scale(.88)}54%{transform:scale(1.09) rotate(.8deg)}74%{transform:scale(.97)}100%{transform:none}}
+@keyframes promo-flotte{50%{transform:translateY(-6px)}}
+.promo .neuf::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#0000 42%,#fffc 50%,#0000 58%) 130% 0/260% 100% no-repeat;-webkit-mask:var(--im) center/contain no-repeat;mask:var(--im) center/contain no-repeat;mix-blend-mode:soft-light;animation:promo-reflet 4.2s ease-in-out infinite;animation-delay:calc(var(--d1) + .9s)}
+@keyframes promo-reflet{0%{background-position:130% 0}32%,100%{background-position:-60% 0}}
+.promo .flashb{inset:-60%;border-radius:50%;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--l1) 80%,#fff) 26%,#0000 72%);opacity:0;animation:promo-flash .62s ease-out both;animation-delay:calc(var(--d1) - .1s)}
+@keyframes promo-flash{0%{opacity:0;scale:.2}22%{opacity:1;scale:1}100%{opacity:0;scale:1.25}}
+.promo .bris{left:50%;top:50%;pointer-events:none}
+.promo .bris b{position:absolute;width:var(--w);height:calc(var(--w)*1.35);margin:-9px;background:linear-gradient(135deg,var(--v1),var(--v2));clip-path:polygon(50% 0,100% 38%,74% 100%,12% 82%,0 26%);opacity:0;animation:promo-bris 1.15s cubic-bezier(.12,.7,.4,1) forwards;animation-delay:var(--d1)}
+@keyframes promo-bris{0%{opacity:1;transform:none}55%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--a)) scale(.35)}}
+.promo .eclats b{background:linear-gradient(#fff,var(--l1) 40%,#0000);box-shadow:0 0 8px var(--l1);animation-delay:var(--d1)}
+.fin.promo h2{margin:0;padding:7px 32px;font-size:var(--fs);letter-spacing:.01em}
+.fin.promo h2::before{border-color:#e9b949;background:linear-gradient(color-mix(in srgb,var(--l2) 46%,#1d141b),#150f16 80%);animation-delay:calc(var(--d1) + .5s)}
+.fin.promo h2 b{background-image:linear-gradient(#fff 16%,var(--l1) 50%,color-mix(in srgb,var(--l2) 62%,#fff) 82%);filter:drop-shadow(0 2px 1px #000) drop-shadow(0 0 9px color-mix(in srgb,var(--l1) 50%,#0000));animation-delay:calc(var(--d1) + .6s + var(--i)*.04s)}
+.promo .vaincu{position:relative;display:flex;align-items:center;gap:10px;margin:0;color:#e6d2a4;font-size:.95rem;text-align:left;animation:fin-monte .45s ease-out both;animation-delay:calc(var(--d1) + 1.1s)}
+.promo .vaincu .med{flex:none;width:44px;height:44px;border-radius:50%}.promo .vaincu>span:last-child{display:block;line-height:1.35}.promo .vaincu b{display:inline;margin:0;color:#ffe08a}
+.promo .chemin{position:relative;width:min(100%,330px);animation:fin-monte .45s ease-out both;animation-delay:calc(var(--d1) + 1.3s)}
+.fin.promo .gains{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(100%,356px);margin:0;padding:9px 2px 8px;border:1px solid #c9982f88;border-radius:14px;background:linear-gradient(#2a1d27d9,#130d13e0);box-shadow:inset 0 1px #fff1,0 6px 16px #0009;animation:fin-monte .45s ease-out both;animation-delay:calc(var(--d1) + 1.5s)}
+.fin.promo .gains li{min-width:0;max-width:none;animation-delay:calc(var(--d1) + 1.7s + var(--n)*.22s)}
+.fin.promo .gains li+li{border-left:1px solid #c9982f44}
+.fin.promo .gains li::before{width:84px;height:76px;margin-left:-42px;top:-4px}
+.fin.promo .gains .objet{height:56px}.fin.promo .gains .objet :is(.ico,.i3){width:68px;height:54px}.fin.promo .gains .objet .ecu.ecu{width:60px;height:54px}
+.fin.promo .gains strong{font-size:1.16rem;white-space:nowrap}.fin.promo .gains li.nomme strong{font-size:.84rem;line-height:1.1;white-space:normal;min-height:1.28rem}@media(max-width:400px){.fin.promo .gains li.nomme strong{font-size:.74rem}}@media(max-width:340px){.fin.promo .gains li.nomme strong{font-size:.66rem}}.fin.promo .gains small{font-size:.76rem;line-height:1.2}
+.fin.promo section>span{margin-top:0;animation-delay:calc(var(--d1) + 2.4s)}.fin.promo section>span button{width:100%;margin:0}
+.fin.promo .gains .vol i{animation-delay:calc(var(--d1) + 1.7s + var(--i)*.055s),0s}
+@media(max-height:700px){.promo .scene{width:min(60vw,31vh)}.fin.promo h2{padding-block:4px}.promo .vaincu .med{width:36px;height:36px}.promo .vaincu{font-size:.86rem}.fin.promo .gains .objet{height:42px}.fin.promo .gains .objet :is(.ico,.i3,.ecu.ecu){width:52px;height:42px}}@media(max-height:600px){.promo .scene{width:min(56vw,27vh)}.fin.promo section{gap:3px}}
+@media(prefers-reduced-motion:reduce){.promo :is(.vieux,.bris,.flashb,.eclats){display:none}}
+body.leger .promo :is(.aura,.neuf::after,.rayons){animation:none!important}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil"><i class="i3 maison" aria-hidden="true"></i> Accueil</button><nav id="onglets"></nav>
@@ -1151,7 +1195,7 @@ body:not(.duel):not(.home) #vue>h2,.deck-titre{background:radial-gradient(ellips
 <dialog id="choix-pseudo" class="fenetre" aria-labelledby="cp-titre"><h2 id="cp-titre">Choisis ton pseudo</h2><p>De 3 à 16 caractères.</p><input id="cp-champ" maxlength="16" aria-label="Pseudo" autocomplete="off" style="width:100%;margin:4px 0;padding:12px;font-size:1.1rem;text-align:center;border-radius:12px"><div class="choix-av"></div><p id="cp-erreur" role="alert"></p><button class="go" id="cp-ok" style="display:block;margin:0 auto">Commencer</button></dialog>
 <dialog id="paiement" class="fenetre" aria-labelledby="pai-titre" style="text-align:center"><button class="croix" aria-label="Fermer" onclick="this.closest('dialog').close()">Fermer</button><h2 id="pai-titre">Paiement</h2><p>Paiement via Google Play Billing (bientôt disponible sur Android)</p></dialog>
 <dialog id="pub" class="fenetre" aria-label="Publicité simulée" style="text-align:center"><h2><i class="i3 tele" aria-hidden="true"></i> Publicité (simulation)</h2><p>Ta récompense arrive dans</p><p><b style="font:900 3rem Cinzel,serif;color:#ffd66b">5</b></p></dialog>
-<dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><button class="croix" aria-label="Fermer" onclick="this.closest('dialog').close()">Fermer</button><h2 id="rec-titre">Récompenses</h2><p>La première fois que tu atteins un palier :</p><p><span data-ecu="1"></span>Argent : 300 pièces<br><span data-ecu="2"></span>Or : 1 pack<br><span data-ecu="3"></span>Diamant : 1 000 pièces<br><span data-ecu="4"></span>Maître des Braises : 1 Mythique</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p></dialog>
+<dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><button class="croix" aria-label="Fermer" onclick="this.closest('dialog').close()">Fermer</button><h2 id="rec-titre">Récompenses</h2><p>La première fois que tu atteins un palier :</p><p><span data-ecu="1"></span>Argent : 300 pièces<br><span data-ecu="2"></span>Or : 1 pack<br><span data-ecu="3"></span>Diamant : 1 000 pièces<br><span data-ecu="4"></span>Maître des Braises : 1 Légendaire</p><p>À chaque Gardien vaincu : +30 Elo et 1 Pack Super.</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p></dialog>
 <div id="tourne" aria-hidden="true"><i class="i3 cartes"></i><b>Tourne ton téléphone</b><span>Braises se joue à la verticale.</span></div><dialog id="regles" aria-labelledby="regles-titre"><h2 id="regles-titre">Règles du jeu</h2><p>Fais tomber les 25 points de vie du héros adverse.</p><ol>
 <li><b><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5 0L10 5L5 14L0 5Z" fill="#38bdf8"/><path d="M5 0L6.5 5L5 14L3.5 5Z" fill="#dff6ff"/></svg>Le mana</b>Tu commences avec 1 mana et tu en gagnes 1 de plus à chaque tour, jusqu’à 10. Il se recharge à chaque tour.</li>
 <li><b><i class="i3 or3" aria-hidden="true"></i>Qui commence ?</b>Une pièce décide. Celui qui commence a une carte de moins. Le second reçoit une carte de plus et l’Éclat de Braise, qui donne 1 mana une seule fois.</li><li><b><i class="i3 cartes" aria-hidden="true"></i>L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana : le premier toucher l’agrandit, le deuxième la pose. Un appui long affiche une carte ou une créature en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
@@ -1646,31 +1690,51 @@ const LOUPE='<span class="loupe" role="button" aria-label="Agrandir la carte">'+
 function banniere(){
   const gagne=A.fin.startsWith("Victoire"),nul=A.fin.startsWith("Égalité"),pieces=A.fin.match(/\+(\d+) pièces/),elo=A.fin.match(/· ([+-]?\d+) Elo \((\d+)\)\./),suite=elo?A.fin.slice(elo.index+elo[0].length).trim():"";
   if(!A.finA){A.finA=performance.now();sonsFin(gagne,nul);requestAnimationFrame(compteFin)}
-  const or=pieces?+pieces[1]:0,mot=gagne?"VICTOIRE !":nul?"ÉGALITÉ":"DÉFAITE",dit=mot[0]+mot.slice(1).toLowerCase(),ligue=suite.match(/Récompense : (?:([\d\s\u202f\u00a0]+) pièces|(1 pack)|(carte Mythique))/);
+  const or=pieces?+pieces[1]:0,mot=gagne?"VICTOIRE !":nul?"ÉGALITÉ":"DÉFAITE",dit=mot[0]+mot.slice(1).toLowerCase(),ligue=suite.match(/Récompense : (?:([\d\s\u202f\u00a0]+) pièces|(1 pack)|(carte Légendaire))/);
   const gains=[],gain=(cl,objet,n,x)=>gains.push(`<li class="${cl}" style="--n:${gains.length}"><div class="objet">${objet}</div><strong>${n}</strong><small>${x}</small></li>`);
   if(or)gain("or",ICONES.pile+`<div class="vol" aria-hidden="true">${Array.from({length:gagne?16:5},(_,i)=>`<i style="--i:${i};--x:${(i*67%17-8)*17}px;--y:${-120+i*41%9*17}px"></i>`).join("")}</div>`,`+<b data-compte="${or}">${or}</b>`,"pièces");
   if(elo)gain(+elo[1]<0?"moins":"",ecu(rg.tier),elo[1],`Elo · total ${elo[2]}`);
-  const sac=(x,y)=>x==="mythe"?gain("nomme mythe",'<i class="i3 cartes"></i>',"Carte Mythique",y):gain("nomme",`<i class="i3 ${x==="roy"?"coffre":"pack"}"></i>`,PACKS[x].n,y);
-  if(gagne&&A.butin)sac(A.butin.length>1?A.sachet:"mythe","à ouvrir !");
-  if(ligue)ligue[1]?gain("",ICONES.coffre,"+"+ligue[1].trim(),"cadeau de ligue"):sac(ligue[2]?"std":"mythe","cadeau de ligue");
+  const sac=(x,y)=>x==="legende"?gain("nomme",'<i class="i3 cartes"></i>',"Carte Légendaire",y):x==="mythe"?gain("nomme mythe",'<i class="i3 cartes"></i>',"Carte Mythique",y):gain("nomme",`<i class="i3 ${x==="roy"?"coffre":"pack"}"></i>`,PACKS[x].n,y);
+  if(gagne&&A.butin&&!A.promo)sac(A.butin.length>1?A.sachet:"mythe","à ouvrir !");
+  if(ligue)ligue[1]?gain("",ICONES.coffre,"+"+ligue[1].trim(),"cadeau de ligue"):sac(ligue[2]?"std":"legende","cadeau de ligue");
+  if(gagne&&A.promo){if(A.butin)sac("sup","à ouvrir !");return bannierePromo(gains)}
   const sous=A.ligne?`<p><small>${A.classe?"Duel classé":"Duel entre amis"}${A.raison?" · "+A.raison:""}</small></p>${A.bilan?`<p><b>${A.bilan}</b></p>`:""}`:A.guide!==undefined?"<p><small>Premier combat terminé : tu connais les bases !</small></p>":A.chap!==undefined?`<p><small>Aventure · Chapitre ${A.chap+1}</small></p>`:A.rapide?"<p><small>Partie Rapide · sans Elo</small></p>":"<p><small>Arène classée</small></p>";
   return `<div class="fin ${gagne?"gagne":nul?"nul":"perdu"}" role="dialog" aria-label="${dit}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s">${nul?"":Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join("")}<section><div class="embleme" aria-hidden="true"><div class="rayons"></div><div class="onde"></div>${nul?"":'<div class="onde"></div>'}<i></i>${gagne||nul?"":'<i class="brise"></i><div class="fumee">'+Array.from({length:11},(_,i)=>`<b style="--i:${i};--x:${i<8?Math.round(150*Math.cos(i*.785)):[-26,8,38][i-8]}px;--y:${Math.round(95*Math.sin(i*.785))}px"></b>`).join("")+"</div>"}${nul?"":`<div class="eclats">${Array.from({length:26},(_,i)=>`<b style="--a:${i*13.85+i*37%11}deg;--l:${130+i*53%130}px;--v:${.6+i*7%5*.13}s"></b>`).join("")}</div>`}</div><h2 aria-label="${dit}">${[...mot].map((x,i)=>`<b aria-hidden="true" style="--i:${i}">${x}</b>`).join("")}</h2><div class="sous">${sous}${suite?`<p><small>${suite}</small></p>`:""}</div>${gains.length?`<ul class="gains">${gains.join("")}</ul>`:""}${A.ligne?'<span><button class="go" data-a="fin-ligne">Terminer</button></span>':A.guide!==undefined?'<span><button class="go" data-a="fin-guide">Terminer</button></span>':A.chap!==undefined?boutonsChapitre(gagne):'<span><button class="go" data-a="partie">Rejouer</button><button data-a="quitter">Retour au menu</button></span>'}</section></div>`;
 }
+// Nouvelle ligue : l'ancien blason se brise, le nouveau prend sa place
+function bannierePromo(gains){
+  const n=A.promo,[l1,l2]=TEINTES[n],[v1,v2]=TEINTES[n-1],[nom,titre]=GARDIENS[n][0].split(", "),e=GARDIENS[n][1],mot=n===4?"MAÎTRE DES BRAISES":"LIGUE "+LIGUES[n][0].toUpperCase(),rond=(i,k)=>(i*k%97)/97;
+  return `<div class="fin gagne promo" role="dialog" aria-label="Promotion en ligue ${LIGUES[n][0]}" style="--t:-${((performance.now()-A.finA)/1000).toFixed(2)}s;--l1:${l1};--l2:${l2};--v1:${v1};--v2:${v2};--im:var(--lg${n});--fs:${n===4?"clamp(1.15rem,6vw,1.75rem)":"clamp(1.5rem,8.2vw,2.3rem)"}">${Array.from({length:18},(_,i)=>`<i style="left:${i*53%100}%;--i:${i}"></i>`).join("")}<section>
+  <p class="haut">Promotion</p>
+  <div class="scene" aria-hidden="true"><div class="rayons"></div><div class="onde"></div><div class="onde"></div><div class="aura"></div><div class="vieux" style="background-image:var(--lg${n-1})"></div><div class="bris">${Array.from({length:22},(_,i)=>{const a=i*.2856+rond(i,31),d=110+rond(i,47)*120;return `<b style="--w:${12+i*7%15}px;--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d+30|0}px;--a:${i*97%720-360}deg"></b>`}).join("")}</div><div class="neuf" style="background-image:var(--im)"></div><div class="eclats">${Array.from({length:26},(_,i)=>`<b style="--a:${i*13.85+i*37%11}deg;--l:${150+i*53%130}px;--v:${.6+i*7%5*.13}s"></b>`).join("")}</div><div class="flashb"></div></div>
+  <h2 aria-label="${mot}">${[...mot].map((x,i)=>`<b aria-hidden="true" style="--i:${i}">${x}</b>`).join("")}</h2>
+  <p class="vaincu">${visageG(e)}<span><b>${nom}</b>, ${titre},<br>est ${titre.startsWith("Gardienne")?"vaincue":"vaincu"} !</span></p>
+  ${cheminLigues(0)}<ul class="gains">${gains.join("")}</ul>
+  <span><button class="go" data-promo="ouvrir">${A.butin?n===2?"Ouvrir mes packs":n===4?"Ouvrir mes cadeaux":"Ouvrir mon pack":"Continuer"}</button></span></section></div>`;
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-promo]");if(!b||!A||!A.promo)return;ev.stopPropagation();
+  const butin=A.butin,sac=A.sachet;A=null;choix=null;rendre();if(butin){sachet=sac;ouverture(butin)}
+},true);
 // Le nombre de pièces monte pendant que les pièces volent
 function compteFin(){
   if(!A||!A.fin||!A.finA)return;
-  const x=document.querySelector(".fin [data-compte]"),e=(performance.now()-A.finA)/1000,n=calme()?1:Math.min(1,Math.max(0,(e-1.9)/1.2));
+  const x=document.querySelector(".fin [data-compte]"),e=(performance.now()-A.finA)/1000,n=calme()?1:Math.min(1,Math.max(0,(e-(A.promo?3.7:1.9))/1.2));
   if(x)x.textContent=Math.round(x.dataset.compte*(1-(1-n)**2));
-  if(e<3.6)requestAnimationFrame(compteFin);
+  if(e<5.4)requestAnimationFrame(compteFin);
 }
 function sonsFin(gagne,nul){
   const p=A,dans=(ms,f)=>setTimeout(()=>{if(A===p)f()},calme()?0:ms);
+  if(A.promo){
+    dans(250,()=>fanfare(false));dans(620,()=>joue((c,t)=>{souffle(c,t,.9,.3,300,2400);[0,.14,.27,.39,.5,.6,.69,.77].forEach((x,i)=>bip(c,t+x,150+i*26,110+i*20,.08,.08,"triangle"))}));
+    dans(1520,()=>{impact();joue((c,t)=>{souffle(c,t,.5,.7,5200,300);[2100,2800,3500,4300].forEach((f,i)=>bip(c,t+.03+i*.05,f,f*.8,.25,.05))})});
+    dans(1900,()=>{impact();fanfare(true)});for(let i=0;i<8;i++)dans(3400+i*115,()=>joue((c,t)=>bip(c,t,2300+i*90,2900+i*90,.09,.05,"triangle")));return}
   dans(400,impact);dans(820,()=>son(90));
   if(gagne){dans(560,()=>fanfare(true));if(!calme()&&/\+[1-9]\d* pièces/.test(A.fin))for(let i=0;i<9;i++)dans(1950+i*115,()=>joue((c,t)=>{bip(c,t,2300+i*90,2900+i*90,.09,.05,"triangle");bip(c,t+.02,3700+i*60,3500,.12,.025)}))}
   else if(!nul)dans(480,()=>joue((c,t)=>{souffle(c,t,.35,.6,2600,160);[294,247,196,147].forEach((f,i)=>bip(c,t+.2+i*.2,f,f*.97,i===3?.9:.24,.13,"triangle"))}));
 }
 // Toucher l'écran passe directement à la fin de l'animation
-document.addEventListener("click",ev=>{const f=ev.target.closest&&ev.target.closest(".fin");if(!f||!A||!A.finA||ev.target.closest("button")||performance.now()-A.finA>3200)return;A.finA-=3600;f.style.setProperty("--t",`-${((performance.now()-A.finA)/1000).toFixed(2)}s`);compteFin()});
+document.addEventListener("click",ev=>{const f=ev.target.closest&&ev.target.closest(".fin");if(!f||!A||!A.finA||ev.target.closest("button")||performance.now()-A.finA>(A.promo?4400:3200))return;A.finA-=A.promo?5600:3600;f.style.setProperty("--t",`-${((performance.now()-A.finA)/1000).toFixed(2)}s`);compteFin()});
 // Vrai pendant le tour de l'adversaire : le médaillon devient gris
 var tourBot=null;
 const tourAdverse=()=>!!A&&(A.ligne?!!A.tour:tourBot===A);
@@ -1964,12 +2028,15 @@ function saison(){
   if(rg.jeux){const g=LIGUES[rg.haut][3];moi.p+=g;avis=`<i class="i3 cadeau" aria-hidden="true"></i> Coffre de fin de saison (${LIGUES[rg.haut][0]}) : +${fmt(g)} pièces.`}
   rg.tier=Math.max(0,rg.tier-1);rg.elo=LIGUES[rg.tier][1];rg.haut=rg.tier;rg.jeux=0;rg.serie=0;rg.saison=m;
 }
+// Cartes reçues en cadeau de ligue : montrées à l'ouverture du pack
+var cadeauLigue=[];
 function recompense(t){
   if(rg.recu.includes(t))return"";rg.recu.push(t);
   if(t===1){moi.p+=300;return" Récompense : 300 pièces."}
-  if(t===2){const c=unPack("std");return" Récompense : 1 pack ("+c.map(([k])=>L[k].n).join(", ")+")."}
+  if(t===2){const c=cadeauLigue=unPack("std");return" Récompense : 1 pack ("+c.map(([k])=>L[k].n).join(", ")+")."}
   if(t===3){moi.p+=1000;return" Récompense : 1 000 pièces."}
-  const m=[72,73,74,75],libres=m.filter(k=>!moi.c[k]),l=libres.length?libres:m,k=l[Math.random()*l.length|0];ajoute(k,1);return` Récompense : carte Mythique ${L[k].n}.`;
+  // Les 4 Mythiques restent très rares : la ligue Maître offre une Légendaire que le joueur n'a pas encore
+  const m=L.map((_,k)=>k).filter(k=>L[k].r==="Légendaire"),libres=m.filter(k=>!moi.c[k]),l=libres.length?libres:m,k=l[Math.random()*l.length|0];cadeauLigue=[[k,!moi.c[k]]];ajoute(k,1);return` Récompense : carte Légendaire ${L[k].n}.`;
 }
 const TITRES=[["Novice","toujours disponible",()=>true],["Combattant","10 victoires",()=>rg.v>=10],["Invaincu","5 victoires d’affilée",()=>rg.best>=5],["Pyromancien","5 victoires avec au moins 10 cartes Feu",()=>rg.feu>=5],["Vétéran","50 matchs classés",()=>rg.v+rg.d>=50],["Maître des Braises","atteindre la ligue Maître",()=>rg.recu.includes(4)],["Gardien du Grimoire","compléter le Grimoire (1084 cartes)",()=>(s.album||[]).includes(1084)]];
 Object.assign(rg,{v:rg.v||0,d:rg.d||0,best:rg.best||0,feu:rg.feu||0,last:rg.last||[],titre:rg.titre||"Novice"});
@@ -2035,7 +2102,10 @@ function classer(gagne){
   const avant=rg.elo,placement=rg.jeux<5;rg.jeux++;rg.serie=gagne?rg.serie+1:0;
   let extra="";
   if(c.promo){
-    if(gagne){rg.tier++;rg.elo=LIGUES[rg.tier][1];extra=` Promotion en ligue ${LIGUES[rg.tier][0]} !`+recompense(rg.tier)}
+    if(gagne){
+      rg.tier++;rg.elo=avant+30;cadeauLigue=[];extra=` Promotion en ligue ${LIGUES[rg.tier][0]} !`+recompense(rg.tier);
+      const cartes=[...cadeauLigue,...unPack("sup")];if(A&&!A.ligne)Object.assign(A,{promo:rg.tier,butin:cartes,sachet:"sup"});
+    }
     else rg.elo=Math.max(LIGUES[rg.tier][1],LIGUES[rg.tier+1][1]-40);
   }else{
     let d=Math.round(40*((gagne?1:0)-1/(1+10**((c.bot-avant)/400))))*(placement?2:1);
