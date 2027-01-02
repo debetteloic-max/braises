@@ -964,6 +964,38 @@ body.leger .c.k.c.c.c>.art::before{display:none!important}@media(prefers-reduced
 body.leger :is(.blason-l::before,.blason-l .ecu){animation:none!important}@media(prefers-reduced-motion:reduce){.blason-l::before,.blason-l .ecu.ecu{animation:none!important}}
 /* application en plein écran : le décor passe derrière la caméra, sans bande vide */
 html.plein::before,html.plein::after{display:none}
+/* combat : main lisible, fin du tour, cibles, blasons */
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .txt{display:none!important}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee)>.art{inset:0 0 3cqh!important;border-radius:44% 44% 4% 4%/15% 15% 2% 2%!important}.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .illu{background-position:center}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee)>.art::after{background:linear-gradient(#0c080b66,#0000 24%,#0000 52%,#0c080be0 92%)!important}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .nom{top:auto!important;bottom:17cqh!important;height:15cqh!important;font-size:clamp(9.5px,9.2cqw,15px)!important;padding:0 5cqw!important}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .cout{width:34px!important;height:34px!important;font-size:19px!important;left:2cqw!important;top:2.5cqh!important}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .stats{height:16cqh!important;bottom:2cqh}.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .stats b{width:36px!important;height:34px;line-height:33px!important;margin:0 -3cqw!important;font-size:18px!important}.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .stats b+b{line-height:30px!important}
+.duel .main:not(.lire) .c.k.c.c.c:not(.levee) .nom.long{font-size:clamp(8.6px,7.7cqw,13px)!important;padding:0 3cqw!important}
+/* main serrée : attaque et vie l'une sous l'autre, toujours visibles */
+.duel .main:not(.lire):has(>.c:nth-child(4)) .c.k.c.c.c:not(.levee) .nom{display:none!important}
+.duel .main:not(.lire):has(>.c:nth-child(4)) .c.k.c.c.c:not(.levee) .stats{flex-direction:column;align-items:flex-start;justify-content:flex-end;height:auto!important;gap:1px;left:1cqw}.duel .main:not(.lire):has(>.c:nth-child(4)) .c.k.c.c.c:not(.levee) .stats b{margin:0!important}
+.duel .main .c.c.c.levee{z-index:9;transform:translateY(-10px) scale(1.62);box-shadow:0 0 0 1.5px #ffd66b,0 0 16px #ffb347,0 12px 26px #000;transition:transform .2s cubic-bezier(.2,1.3,.4,1)}
+@media(max-height:620px){.duel .main .c.c.c.levee{transform:translateY(-6px) scale(1.72)}}
+.duel .loupe.loupe{display:none}
+.duel .main .c.k.c.c.c.levee .nom{font-size:6.5cqw!important;padding:0 5cqw!important}.duel .main .c.k.c.c.c.levee .nom.long{font-size:5.7cqw!important}
+.duel .main .c.k.c.c.c.levee::before{content:"Touche pour poser"!important;display:block!important;position:absolute;inset:auto!important;left:50%!important;top:-17px!important;width:max-content!important;height:auto!important;transform:translateX(-50%)!important;padding:2px 8px;border-radius:99px;z-index:8;animation:none!important;opacity:1;font:800 8.4px/1.3 Nunito,sans-serif;color:#2a1408;text-shadow:none;background:linear-gradient(#ffe08a,#ff9a3d)!important;box-shadow:0 2px 5px #000a}
+.duel .main .c.k.c.c.c.levee.chere::before{content:"Pas assez de mana"!important;color:#e8dfe0;background:linear-gradient(#5d5258,#2b242a)!important}
+/* fin du tour */
+.faille.faille{z-index:5!important}
+.duel button.fin-tour.fin-tour.fin-tour:not(.c):not(.m):not(.on):not(.go){--d:74px;width:var(--d);height:var(--d);top:50%;right:-3px;margin-top:calc(var(--d)/-2);padding:0;border:0;border-radius:50%;display:grid;place-items:center;font:900 .8rem/1.08 Cinzel,Georgia,serif;letter-spacing:-.01em;color:#fff3cf;text-shadow:0 1px 2px #3a1204,0 0 6px #7a2408;background:var(--o-jeton) center/100% 100% no-repeat,radial-gradient(circle at 50% 34%,#ffc857,#e2701f 46%,#7c2506 70%,#0000 71%);box-shadow:0 5px 12px #000b;animation:none;transition:transform .12s}
+.duel button.fin-tour.fin-tour.fin-tour:not(.c):not(.m):not(.on):not(.go):active{translate:none;transform:scale(.93)}
+.duel button.fin-tour.fin-tour.fin-tour.conseil:not(.c):not(.m):not(.on):not(.go){color:#f1ffe9;text-shadow:0 1px 2px #06340f,0 0 6px #0b5a1d;background:var(--o-jeton) center/100% 100% no-repeat,radial-gradient(circle at 50% 34%,#b6ff9c,#2fbf4f 46%,#0b5a25 70%,#0000 71%)}
+.fin-tour.conseil::after{content:"";position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 16px 6px #4ade80;animation:pouls-o 1.2s ease-in-out infinite;pointer-events:none}
+.duel button.fin-tour.fin-tour.fin-tour.attente:not(.c):not(.m):not(.on):not(.go){opacity:1;color:#b9aeb0;font-size:.66rem;text-shadow:0 1px 2px #000;background:var(--o-jeton) center/100% 100% no-repeat,radial-gradient(circle at 50% 34%,#5d5258,#332b31 50%,#171217 70%,#0000 71%);filter:saturate(.45)}
+@media(max-height:700px){.duel button.fin-tour.fin-tour.fin-tour:not(.c):not(.m):not(.on):not(.go){--d:60px;font-size:.66rem}.duel button.fin-tour.fin-tour.fin-tour.attente:not(.c):not(.m):not(.on):not(.go){font-size:.58rem}}
+/* cibles : halo et flèches de braise, plus de croix sur les dessins */
+.cible.cible{outline:0!important}.cible.cible::after{inset:-3%;border:0;border-radius:50%;background:none;filter:none;opacity:1;box-shadow:0 0 0 3px #ff4a2f,0 0 16px 6px #ff3b2fcc,inset 0 0 14px 2px #ff3b2f88;animation:cible-p 1s ease-in-out infinite}.m.garde.cible::after{border-radius:20% 20% 48% 48%}.duel .heros.cible.cible::after{inset:-2px;border-radius:22% 22% 8% 8%}@keyframes cible-p{50%{opacity:.5}}
+#fleches{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}#fleches path{fill:none;stroke-linecap:round}#fleches .f1{stroke:#ff3d0a;stroke-width:9;opacity:.28}#fleches .f2{stroke:#ffb347;stroke-width:3.4;stroke-dasharray:9 9;animation:fleche .5s linear infinite}#fleches .f3{fill:#ffd66b;stroke:#7c2506;stroke-width:1.5}@keyframes fleche{to{stroke-dashoffset:-18}}
+/* blasons des jetons : ceux de deux voisins ne se touchent plus */
+.duel .m .g.g.g{width:31px;height:31px;line-height:30px;left:-1px;bottom:-7px;font-size:.95rem}.duel .m .g.v.v.v{left:auto;right:-1px;line-height:27px}
+#aide-l{position:fixed;left:50%;bottom:32%;transform:translateX(-50%);z-index:27;width:max-content;max-width:88vw;box-sizing:border-box;padding:9px 16px;border-radius:12px;border:1px solid #d9a441;background:#171116f2;color:#ffe9b8;font:700 .9rem/1.3 Nunito,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 18px #000c;animation:aide-l 5.5s ease both}@keyframes aide-l{0%,100%{opacity:0}8%,90%{opacity:1}}body:not(.duel)>#aide-l{display:none}
+@media(prefers-reduced-motion:reduce){#fleches .f2,.cible.cible::after,.fin-tour.conseil::after{animation:none!important}}body.leger :is(#fleches .f1,.fin-tour.conseil::after){display:none}
 </style></head><body><main>
 <h1>Braises</h1>
 <button id="retour-accueil"><i class="i3 maison" aria-hidden="true"></i> Accueil</button><nav id="onglets"></nav>
@@ -986,7 +1018,7 @@ html.plein::before,html.plein::after{display:none}
 <dialog id="recompenses" class="fenetre" aria-labelledby="rec-titre" style="text-align:center"><h2 id="rec-titre">Récompenses</h2><p>La première fois que tu atteins un palier :</p><p><span data-ecu="1"></span>Argent : 300 pièces<br><span data-ecu="2"></span>Or : 1 pack<br><span data-ecu="3"></span>Diamant : 1 000 pièces<br><span data-ecu="4"></span>Maître des Braises : 1 Mythique</p><p>En fin de saison, un coffre de pièces selon ta ligue.<br><small>Abandonner un match compte comme une défaite.</small></p><button class="go" onclick="this.closest('dialog').close()">Fermer</button></dialog>
 <div id="tourne" aria-hidden="true"><i class="i3 cartes"></i><b>Tourne ton téléphone</b><span>Braises se joue à la verticale.</span></div><dialog id="regles" aria-labelledby="regles-titre"><h2 id="regles-titre">Règles du jeu</h2><p>Fais tomber les 25 points de vie du héros adverse.</p><ol>
 <li><b><svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5 0L10 5L5 14L0 5Z" fill="#38bdf8"/><path d="M5 0L6.5 5L5 14L3.5 5Z" fill="#dff6ff"/></svg>Le mana</b>Tu commences avec 1 mana et tu en gagnes 1 de plus à chaque tour, jusqu’à 10. Il se recharge à chaque tour.</li>
-<li><b><i class="i3 or3" aria-hidden="true"></i>Qui commence ?</b>Une pièce décide. Celui qui commence a une carte de moins. Le second reçoit une carte de plus et l’Éclat de Braise, qui donne 1 mana une seule fois.</li><li><b><i class="i3 cartes" aria-hidden="true"></i>L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana. Si tu as plus de 3 cartes, le premier toucher la fait ressortir et le deuxième la pose. La loupe dorée affiche une carte en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
+<li><b><i class="i3 or3" aria-hidden="true"></i>Qui commence ?</b>Une pièce décide. Celui qui commence a une carte de moins. Le second reçoit une carte de plus et l’Éclat de Braise, qui donne 1 mana une seule fois.</li><li><b><i class="i3 cartes" aria-hidden="true"></i>L’invocation</b>Touche une carte de ta main pour poser la créature, si tu as assez de mana : le premier toucher l’agrandit, le deuxième la pose. Un appui long affiche une carte ou une créature en grand. Tu peux en avoir 4 sur le plateau. Son pouvoir agit quand tu la poses.</li>
 <li><b><i class="i3 epees" aria-hidden="true"></i>L’attaque et la Provocation</b>Une créature attaque à partir du tour suivant (tout de suite avec Charge). Quand son halo est vert, touche-la puis touche sa cible. Une créature attaquée riposte. S’il y a une Provocation en face, tu dois l’attaquer en premier.</li>
 <li><b><i class="i3 sablier" aria-hidden="true"></i>Le chrono en ligne</b>En duel en ligne, tu as 60 secondes par tour. Ensuite, ton tour se termine tout seul.</li>
 <li><b><i class="i3 recycle" aria-hidden="true"></i>Le recyclage</b>Dans Cartes, « Vendre tous les doublons » les change en pièces et garde un exemplaire de chaque carte, ainsi que celles de ton paquet. Un pack coûte 100 pièces.</li>
@@ -1339,6 +1371,7 @@ function agir(action,texte){
   return ok;
 }
 async function frappe(i,n,t){
+  document.getElementById("fleches")?.remove();
   const q=s=>document.querySelector(s);
   const a=q(i?`[data-t="${n}"]`:`[data-s="${n}"]`),b=q(t==="h"?(i?"#moi":'[data-t="h"]'):(i?`[data-s="${t}"]`:`[data-t="${t}"]`));
   occupe=true;
@@ -1390,7 +1423,7 @@ const resume=k=>pouvoirs(k).map(([i,n])=>EFFETS[i](n)).join(", ");
 async function ordi(){
   if(A.guide!==undefined)return tourGuide();
   occupe=true;
-  const q=A.q[1],o=A.q[0];A.adv=`Tour de ${A.nom}`;debut(1);verifie();rendre();await pause(500);
+  const q=A.q[1],o=A.q[0];tourBot=A;A.adv=`Tour de ${A.nom}`;debut(1);verifie();rendre();await pause(500);
   if(q.eclat){const total=()=>meilleurePose(q).reduce((a,k)=>a+cout(k),0),avant=total();q.mana++;const apres=total();q.mana--;if(apres>avant){eclat(1);A.adv=`${A.nom} utilise Éclat de Braise (+1 mana)`;rendre();await pause(700)}}
   while(!A.fin){
     const k=meilleurePose(q)[0];if(k===undefined)break;
@@ -1406,7 +1439,7 @@ async function ordi(){
     const [m,x]=A.diff==="facile"?[att[0],permis(o,"h")?"h":o.table.find((y,i)=>permis(o,i))]:choisir(att,o);await frappeObj(m,x);m.pret=false;
   }
   if(!A.fin){debut(0);verifie();A.adv="À toi de jouer"}
-  occupe=false;rendre();annoncerTour();
+  tourBot=null;occupe=false;rendre();annoncerTour();
 }
 const creature=(m,attr,mien)=>{const [b0,b1]=stats(m.k),neuf=!m.vu,o=A.q[1],idx=+attr.replace(/\D/g,""),vise=!mien&&choix!==null?(permis(o,idx)?"cible":"bloque"):"";
   return `<button class="m ${neuf?"arrive":""} ${a_pouvoir(m.k,11)?"garde":""} ${mien?(m.pret?"pret":"dort"):vise} ${mien&&choix===idx?"choisi":""} ${m.gel?"gelee":""}" style="--e:${E[L[m.k].e][1]};--r:${COUL_R(m.k)}" ${attr} aria-label="${L[m.k].n}${m.sommeil?", endormie":""}${m.gel?", gelée":""}"><span class="rond">${art(m.k)}</span><span class="anneau3"></span><span class="g ${m.atk>b0?"plus":""}">${m.atk}</span><span class="g v ${m.pv>b1?"plus":m.pv<b1?"moins":""}">${m.pv}</span>${m.sommeil?'<span class="zzz" aria-hidden="true">Z<small>z</small><small>z</small></span>':""}${degats(m)}${LOUPE}</button>`};
@@ -1436,8 +1469,8 @@ window.addEventListener("click",ev=>{
   const c=ev.target.closest&&ev.target.closest(".duel .main .c"),avant=document.querySelector(".duel .main .levee");
   if(ev.target.closest&&ev.target.closest(".loupe"))return;
   if(avant&&avant!==c)avant.classList.remove("levee");
-  if(!c||c.parentElement.children.length<4||ev.pointerType==="mouse"||!ev.detail||A&&A.guide!==undefined||c.classList.contains("levee")){mainSel=null;return}
-  const n=+c.dataset.m;mainSel=c.dataset.m===undefined?null:{n,k:A.q[0].main[n]};c.classList.add("levee");
+  if(!c||c.classList.contains("eclat")&&c.parentElement.children.length<4||ev.pointerType==="mouse"||!ev.detail||A&&A.guide!==undefined||c.classList.contains("levee")){mainSel=null;return}
+  const n=+c.dataset.m;mainSel=c.dataset.m===undefined?null:{n,k:A.q[0].main[n]};c.classList.add("levee");prevoir();
   ev.stopPropagation();ev.preventDefault();clic();
 },true);
 const LOUPE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#ffd66b22" stroke="#ffd66b" stroke-width="2.6"/><path d="M14.8 14.8L20.5 20.5" stroke="#d9a441" stroke-width="3.6" stroke-linecap="round"/><path d="M6.8 9.2A3.6 3.6 0 0 1 9.4 6.7" fill="none" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -1470,11 +1503,31 @@ function sonsFin(gagne,nul){
 }
 // Toucher l'écran passe directement à la fin de l'animation
 document.addEventListener("click",ev=>{const f=ev.target.closest&&ev.target.closest(".fin");if(!f||!A||!A.finA||ev.target.closest("button")||performance.now()-A.finA>3200)return;A.finA-=3600;f.style.setProperty("--t",`-${((performance.now()-A.finA)/1000).toFixed(2)}s`);compteFin()});
+// Vrai pendant le tour de l'adversaire : le médaillon devient gris
+var tourBot=null;
+const tourAdverse=()=>!!A&&(A.ligne?!!A.tour:tourBot===A);
+// Flèches de braise, de la créature choisie vers chaque cible possible
+function fleches(){
+  document.getElementById("fleches")?.remove();
+  if(vue!=="arene"||!A||A.fin||choix===null)return;
+  const s_=document.querySelector(`#vue [data-s="${choix}"]`),c=[...document.querySelectorAll("#vue .cible")];if(!s_||!c.length)return;
+  const [x0,y0]=milieu(s_.getBoundingClientRect());let h="";
+  for(const e of c){
+    const r=e.getBoundingClientRect(),[x,y]=milieu(r),bas=r.bottom+6,mx=(x0+x)/2+(x-x0)*.12,my=(y0+bas)/2-Math.abs(x-x0)*.1,d=`M${x0} ${y0-r.height*.42}Q${mx} ${my} ${x} ${bas+9}`,a=Math.atan2(bas-my,x-mx)*180/Math.PI;
+    h+=`<path class="f1" d="${d}"/><path class="f2" d="${d}"/><path class="f3" transform="translate(${x} ${bas}) rotate(${a})" d="M4 0L-12 -8L-7 0L-12 8Z"/>`;
+  }
+  document.getElementById("vue").insertAdjacentHTML("beforeend",`<svg id="fleches" aria-hidden="true">${h}</svg>`);
+}
+// Une seule fois, au premier combat : comment voir une carte en grand
+function aideAppui(){
+  try{if(localStorage.getItem("braises_aide"))return;localStorage.setItem("braises_aide","1")}catch(e){return}
+  const d=document.createElement("div");d.id="aide-l";d.setAttribute("role","status");d.textContent="Appuie longtemps sur une carte ou une créature pour la voir en grand.";document.body.append(d);setTimeout(()=>d.remove(),5600);
+}
 function arene(){
   if(!A)return accueil();
   const [q,o]=A.q;
-  return `<div class="haut-duel"><p class="bandeau" aria-live="polite">${A.adv||"Le duel commence"}</p><button id="quitter" data-a="quitter">${A.fin?"Menu":A.sur?"Confirmer l’abandon":"Abandonner"}</button></div>${heros(1)}<div class="plateau ${themePlateau()>=0?"th"+themePlateau():""}">${sanctuaire()}<div class="rang">${o.table.map((m,i)=>creature(m,`data-t="${i}"`)).join("")}${vides(o)}</div><div class="faille">${A.ligne&&!A.fin?`<span id="chrono-tour" class="${resteTour()<=10?"urgent":""}" aria-hidden="true">${resteTour()}</span>`:""}${A.fin||A.ligne&&A.tour?"":`<button class="fin-tour ${!q.table.some(m=>m.pret)&&!(q.table.length<4&&q.main.some(k=>cout(k)<=q.mana))?"conseil":""}" data-a="fin">Fin du<br>tour</button>`}</div><div class="rang">${q.table.map((m,i)=>creature(m,`data-s="${i}"`,true)).join("")}${vides(q)}</div></div>${heros(0)}
-  ${A.fin?banniere():`<div class="main" style="--n:${q.main.length+(q.eclat?1:0)}">${q.eclat?`<button class="c eclat" data-a="eclat"><span class="cout">0</span><span class="flamme-e"><i class="i3 el0" aria-hidden="true"></i></span><b>Éclat de Braise</b><span>+1 mana ce tour</span></button>`:""}${q.main.map((k,n)=>carte(k,"",`data-m="${n}"`,(cout(k)>q.mana?"chere ":"")+(mainSel&&mainSel.n===n&&mainSel.k===k?"levee":"")).replace(/<\/button>$/,LOUPE+"</button>")).join("")}</div><p><small>${q.main.length+(q.eclat?1:0)>3?"Touche une carte pour la voir, touche-la encore pour la poser.":"Touche une carte pour la poser."} Touche ta créature verte, puis ta cible.</small></p>`}`;
+  return `<div class="haut-duel"><p class="bandeau" aria-live="polite">${A.adv||"Le duel commence"}</p><button id="quitter" data-a="quitter">${A.fin?"Menu":A.sur?"Confirmer l’abandon":"Abandonner"}</button></div>${heros(1)}<div class="plateau ${themePlateau()>=0?"th"+themePlateau():""}">${sanctuaire()}<div class="rang">${o.table.map((m,i)=>creature(m,`data-t="${i}"`)).join("")}${vides(o)}</div><div class="faille">${A.ligne&&!A.fin?`<span id="chrono-tour" class="${resteTour()<=10?"urgent":""}" aria-hidden="true">${resteTour()}</span>`:""}${A.fin?"":`<button class="fin-tour ${tourAdverse()?"attente":!q.table.some(m=>m.pret)&&!(q.table.length<4&&q.main.some(k=>cout(k)<=q.mana))?"conseil":""}" data-a="fin" ${tourAdverse()?"disabled":""}>${tourAdverse()?"Tour<br>adverse":"Fin du<br>tour"}</button>`}</div><div class="rang">${q.table.map((m,i)=>creature(m,`data-s="${i}"`,true)).join("")}${vides(q)}</div></div>${heros(0)}
+  ${A.fin?banniere():`<div class="main ${A.guide!==undefined?"lire":""}" style="--n:${q.main.length+(q.eclat?1:0)}">${q.eclat?`<button class="c eclat" data-a="eclat"><span class="cout">0</span><span class="flamme-e"><i class="i3 el0" aria-hidden="true"></i></span><b>Éclat de Braise</b><span>+1 mana ce tour</span></button>`:""}${q.main.map((k,n)=>carte(k,"",`data-m="${n}"`,(cout(k)>q.mana?"chere ":"")+(mainSel&&mainSel.n===n&&mainSel.k===k?"levee":"")).replace(/<\/button>$/,LOUPE+"</button>")).join("")}</div><p><small>Touche une carte pour la voir, touche-la encore pour la poser. Touche ta créature verte, puis ta cible.</small></p>`}`;
 }
 const pages=()=>{const n=Math.ceil(ids().length/20);return n>1?`<button data-p="-1" ${page?"":"disabled"}>Précédent</button> ${page+1} / ${n} <button data-p="1" ${page<n-1?"":"disabled"}>Suivant</button>`:""};
 const PRIX={Commune:5,"Peu commune":10,Rare:25,"Super Rare":50,"Épique":100,"Légendaire":300,Mythique:1500};
@@ -1893,7 +1946,7 @@ function rendre(){
   document.getElementById("vue").innerHTML=h;
   majAccueil();
   document.querySelectorAll(".puces").forEach((e,i)=>e.scrollLeft=defil[i]||0);
-  const duel=vue==="arene"&&!!A;document.body.classList.toggle("duel",duel);if(duel)scrollTo(0,0);
+  const duel=vue==="arene"&&!!A;document.body.classList.toggle("duel",duel);if(duel)scrollTo(0,0);fleches();
   ambiance();
   sauverLocal();noterCombat()
 }
@@ -2006,7 +2059,7 @@ document.getElementById("regles-fermer").addEventListener("click",()=>regles.clo
 document.getElementById("roue").addEventListener("click",()=>document.getElementById("reglages").showModal());
 document.getElementById("reg-fermer").addEventListener("click",()=>document.getElementById("reglages").close());
 let ajustPrevu=false;
-function ajusterTextes(){ajustPrevu=false;document.querySelectorAll("#vue .grille .k .txt,#fete .trio .k .txt,.duel .main .k .txt,#zoom .k .txt,#vue .mk-duo .k .txt").forEach(e=>{e.style.fontSize="";if(!e.clientHeight)return;const z=e.currentCSSZoom||1,haut=()=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect().height/z},y=getComputedStyle(e),place=e.clientHeight-parseFloat(y.paddingTop)-parseFloat(y.paddingBottom);let f=parseFloat(y.fontSize);while(f>6.4&&haut()>place+.5){f-=.3;e.style.fontSize=f+"px"}})}
+function ajusterTextes(){ajustPrevu=false;document.querySelectorAll("#vue .grille .k .txt,#fete .trio .k .txt,.duel .main .k .txt,#zoom .k .txt,#vue .mk-duo .k .txt").forEach(e=>{e.style.fontSize="";if(!e.clientHeight)return;const z=e.getBoundingClientRect().height/e.offsetHeight||1,haut=()=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect().height/z},y=getComputedStyle(e),place=e.clientHeight-parseFloat(y.paddingTop)-parseFloat(y.paddingBottom);let f=parseFloat(y.fontSize);while(f>6.4&&haut()>place+.5){f-=.3;e.style.fontSize=f+"px"}})}
 const prevoir=()=>{if(!ajustPrevu){ajustPrevu=true;requestAnimationFrame(ajusterTextes)}};
 new MutationObserver(prevoir).observe(document.body,{childList:true,subtree:true});
 addEventListener("resize",prevoir);document.fonts&&document.fonts.ready.then(prevoir);prevoir();
@@ -2073,7 +2126,7 @@ function trembler(force){
 function annoncerTour(){
   if(calme()||!A||A.fin||vue!=="arene"||A.guide!==undefined)return;
   document.getElementById("a-toi")?.remove();
-  const d=document.createElement("div");d.id="a-toi";d.setAttribute("aria-hidden","true");d.innerHTML="<span>À toi !</span>";document.body.append(d);setTimeout(()=>d.remove(),1150);
+  const d=document.createElement("div");d.id="a-toi";d.setAttribute("aria-hidden","true");d.innerHTML="<span>À toi !</span>";document.body.append(d);setTimeout(()=>{if(A&&!A.fin)aideAppui()},1300);setTimeout(()=>d.remove(),1150);
 }
 // Météo : feuilles, neige, cendres… de l'élément de la dernière carte jouée
 function meteo(r){
